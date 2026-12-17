@@ -1,0 +1,55 @@
+<mxfile host="Electron">
+  <diagram name="Страница-1" id="Q7yn7nD0OmqUWp24qwuJ">
+    <mxGraphModel dx="1227" dy="1159" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="server_border" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;dashed=1;verticalAlign=top;fontStyle=1;fontSize=16;fontColor=#333333;spacingTop=10;" value="Серверная часть (.NET 8)" vertex="1">
+          <mxGeometry height="640" width="500" x="250" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="api_layer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" value="&lt;b&gt;API Layer (Presentation)&lt;/b&gt;&lt;br&gt;Controllers, Middlewares, DI Контейнер" vertex="1">
+          <mxGeometry height="70" width="300" x="350" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="app_layer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" value="&lt;b&gt;Application Layer&lt;/b&gt;&lt;br&gt;Use Cases, DTOs, Interfaces репозиториев" vertex="1">
+          <mxGeometry height="70" width="300" x="350" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="domain_layer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;fontStyle=0;" value="&lt;b&gt;Domain Layer (Ядро)&lt;/b&gt;&lt;br&gt;Entities, Enums, Бизнес-правила, Исключения" vertex="1">
+          <mxGeometry height="70" width="300" x="350" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="infra_layer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" value="&lt;b&gt;Infrastructure Layer&lt;/b&gt;&lt;br&gt;Реализация репозиториев (Npgsql), JWT-сервис, BCrypt" vertex="1">
+          <mxGeometry height="70" width="300" x="350" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;strokeWidth=2;" value="Клиент&lt;br&gt;(React SPA)" vertex="1">
+          <mxGeometry height="70" width="120" x="50" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="database" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontSize=14;fontStyle=1;strokeWidth=2;" value="PostgreSQL" vertex="1">
+          <mxGeometry height="70" width="120" x="830" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_client_api" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;endArrow=classic;endFill=1;" target="api_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_api_app" edge="1" parent="1" source="api_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;endArrow=classic;endFill=1;" target="app_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_app_domain" edge="1" parent="1" source="app_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;endArrow=classic;endFill=1;" target="domain_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_infra_app" edge="1" parent="1" source="infra_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;endArrow=classic;endFill=1;dashed=1;" target="app_layer">
+          <mxGeometry relative="1" x="-0.1071" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="500" />
+              <mxPoint x="310" y="500" />
+              <mxPoint x="310" y="285" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_infra_db" edge="1" parent="1" source="infra_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=2;endArrow=classic;endFill=1;" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_rule" parent="1" style="text;html=1;strokeColor=#b85450;fillColor=#f8cecc;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=14;fontStyle=1;spacingLeft=10;spacingRight=10;spacingTop=10;spacingBottom=10;dashed=1;" value="Правило зависимостей: зависимости направлены только внутрь (к Domain).&lt;br&gt;Domain ничего не знает об API, БД или фреймворках." vertex="1">
+          <mxGeometry height="100" width="240" x="50" y="280" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

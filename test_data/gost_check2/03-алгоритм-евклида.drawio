@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="alg-03" name="Алгоритм 3 — Алгоритм Евклида (НОД)">
+    <mxGraphModel grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="860" pageHeight="480" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" vertex="1" value="Начало" style="shape=ellipse;perimeter=ellipsePerimeter;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="300" y="30" width="160" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="input" parent="1" vertex="1" value="Ввести a, b" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="260" y="104" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="check" parent="1" vertex="1" value="b ≠ 0?" style="shape=rhombus;perimeter=rhombusPerimeter;html=0;whiteSpace=wrap;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=14;">
+          <mxGeometry x="280" y="188" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="rem" parent="1" vertex="1" value="r = a mod b" style="shape=rectangle;rounded=0;html=0;whiteSpace=wrap;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="270" y="320" width="220" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="assign" parent="1" vertex="1" value="a = b&#10;b = r" style="shape=rectangle;rounded=0;html=0;whiteSpace=wrap;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="270" y="404" width="220" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="out" parent="1" vertex="1" value="Вывести a" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=18;html=0;whiteSpace=wrap;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="600" y="208" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" vertex="1" value="Конец" style="shape=ellipse;perimeter=ellipsePerimeter;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;fontFamily=OpenGOST type B;fontColor=#202020;fontStyle=2;fontSize=15;">
+          <mxGeometry x="630" y="302" width="140" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" source="start" target="input" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" source="input" target="check" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" source="check" target="rem" edge="1" value="Да" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" source="rem" target="assign" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" source="assign" target="check" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0;entryY=0.5;">
+          
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="433" />
+              <mxPoint x="150" y="233" />
+            </Array>
+          </mxGeometry>
+        
+        </mxCell>
+        <mxCell id="e6" parent="1" source="check" target="out" edge="1" value="Нет" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" source="out" target="end" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#303030;strokeWidth=1.6;startArrow=none;endArrow=block;endFill=1;endSize=9;fontFamily=OpenGOST type B;fontSize=13;fontStyle=2;fontColor=#202020;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,104 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram name="Логическая схема БД" id="logical-v7">
+    <mxGraphModel dx="833" dy="1093" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" background="light-dark(#ffffff, #ffffff)" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Пользователь&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;id&lt;/td&gt;&lt;td&gt;SERIAL (PK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;first_name&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;last_name&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;patronymic&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;phone&lt;/td&gt;&lt;td&gt;VARCHAR(20)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;role&lt;br&gt;&lt;br&gt;password_hash&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;ENUM&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-style: normal;&quot;&gt;VARCHAR&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="180" width="220" x="90" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="parentStudent" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Родитель–Ученик&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;font-style:italic;&quot;&gt;parent_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (PK, FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;font-style:italic;&quot;&gt;student_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (PK, FK)&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="120" width="240" x="60" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="tutorStudent" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=3;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Репетитор–Ученик&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;font-style:italic;&quot;&gt;tutor_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (PK, FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;font-style:italic;&quot;&gt;student_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (PK, FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;is_active&lt;/td&gt;&lt;td&gt;BOOLEAN&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="150" width="240" x="430" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="contract" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Договорённость&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;id&lt;/td&gt;&lt;td&gt;SERIAL (PK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;tutor_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;&lt;span style=&quot;font-weight: 700; text-decoration: underline;&quot;&gt;student_user_id&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;description&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;created_at&lt;/td&gt;&lt;td&gt;TIMESTAMP&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;br&gt;&lt;/td&gt;&lt;td&gt;&lt;br&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="220" width="240" x="400" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Занятие&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;id&lt;/td&gt;&lt;td&gt;SERIAL (PK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;tutor_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;student_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;subject&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;topic&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;planned_date&lt;/td&gt;&lt;td&gt;TIMESTAMP&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;duration_minutes&lt;/td&gt;&lt;td&gt;INT&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;price&lt;/td&gt;&lt;td&gt;NUMERIC(10,2)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;status&lt;br&gt;&lt;br&gt;created_at&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;ENUM&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-style: normal;&quot;&gt;TIMESTAMP&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="280" width="280" x="690" y="239" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Платёж&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;id&lt;/td&gt;&lt;td&gt;SERIAL (PK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;tutor_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;student_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;amount&lt;/td&gt;&lt;td&gt;NUMERIC(10,2)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;payment_date&lt;/td&gt;&lt;td&gt;TIMESTAMP&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="170" width="240" x="790" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="material" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Учебный материал&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;id&lt;/td&gt;&lt;td&gt;SERIAL (PK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;author_user_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;url&lt;/td&gt;&lt;td&gt;VARCHAR(500)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;description&lt;/td&gt;&lt;td&gt;VARCHAR&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="190" width="240" x="1110" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson_material" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=center;verticalAlign=middle;strokeWidth=1;" value="&lt;table cellpadding=&quot;4&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;width:100%;font-size:11px;text-align:left;color:#000000;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;background: #e5e5e5; color: #000000; font-weight: bold; text-align: center; padding: 6px; border-bottom: 1px solid #000000;&quot;&gt;Занятие_учебныйМатериал&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-weight:bold;text-decoration:underline;&quot;&gt;&lt;span style=&quot;font-style: italic; font-weight: 400;&quot;&gt;lesson_id&lt;/span&gt;&lt;/td&gt;&lt;td&gt;&lt;span style=&quot;font-style: italic;&quot;&gt;INT &lt;/span&gt;(PK,FK)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;educational_material_id&lt;/td&gt;&lt;td style=&quot;font-style:italic;&quot;&gt;INT (PK,FK)&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="120" width="280" x="1050" y="319" as="geometry" />
+        </mxCell>
+        <mxCell id="l_ps_parent" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;entryX=0.85;entryY=0;exitX=0.782;exitY=1.016;exitDx=0;exitDy=0;exitPerimeter=0;" target="parentStudent">
+          <mxGeometry relative="1" x="0.5098" as="geometry">
+            <mxPoint x="610" y="280" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ps_student" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;entryX=0.5;entryY=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="parentStudent">
+          <mxGeometry relative="1" x="0.2465" as="geometry">
+            <mxPoint x="430" y="170" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ts_tutor" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;entryX=-0.013;entryY=0.334;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.994;exitY=0.383;exitDx=0;exitDy=0;exitPerimeter=0;" target="tutorStudent">
+          <mxGeometry relative="1" x="0.1551" as="geometry">
+            <Array as="points">
+              <mxPoint x="416.9" y="108.9" />
+            </Array>
+            <mxPoint x="750" y="240" as="sourcePoint" />
+            <mxPoint x="670" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ts_student" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;exitX=1;exitY=0.611;exitDx=0;exitDy=0;exitPerimeter=0;entryX=-0.009;entryY=0.649;entryDx=0;entryDy=0;entryPerimeter=0;" target="tutorStudent">
+          <mxGeometry relative="1" x="0.1179" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="150" />
+              <mxPoint x="390" y="156.3" />
+              <mxPoint x="420" y="156.3" />
+              <mxPoint x="420" y="157.4" />
+            </Array>
+            <mxPoint x="800" y="250" as="sourcePoint" />
+            <mxPoint x="400" y="180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_contract_tutor" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;entryX=0.586;entryY=-0.007;entryDx=0;entryDy=0;entryPerimeter=0;" target="contract">
+          <mxGeometry relative="1" x="0.3154" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="210" />
+              <mxPoint x="540" y="230" />
+            </Array>
+            <mxPoint x="540" y="210" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_payment_student" edge="1" parent="1" source="tutorStudent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="payment">
+          <mxGeometry relative="1" x="-0.4327" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="130" />
+              <mxPoint x="750" y="125" />
+            </Array>
+            <mxPoint x="1090" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ts_lesson" edge="1" parent="1" source="tutorStudent" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;strokeColor=#000000;exitX=0.831;exitY=0.998;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.23;entryY=-0.005;entryDx=0;entryDy=0;entryPerimeter=0;" target="lesson">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="630" y="240" as="sourcePoint" />
+            <mxPoint x="730" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_lesson_material" edge="1" parent="1" source="lesson_material" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERone;startArrow=ERmany;endFill=0;startFill=0;strokeColor=#000000;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.372;entryY=0.995;entryDx=0;entryDy=0;entryPerimeter=0;" target="material">
+          <mxGeometry relative="1" x="0.2803" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="229.8" />
+            </Array>
+            <mxPoint x="900" y="565" as="sourcePoint" />
+            <mxPoint x="1290" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_lesson_material_2" edge="1" parent="1" source="lesson_material" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERone;startArrow=ERmany;endFill=0;startFill=0;strokeColor=#000000;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="lesson">
+          <mxGeometry relative="1" x="0.575" as="geometry">
+            <mxPoint x="1080" y="379" as="sourcePoint" />
+            <mxPoint x="1140" y="572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

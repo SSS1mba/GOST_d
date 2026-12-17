@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="gost-frame" name="Рамка A3 ландшафт форма 2a">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1653.54" pageHeight="1169.29" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="frame-layer" value="Рамка" parent="0" />
+        <mxCell id="content-layer" value="Содержимое" parent="0" />
+        <mxCell id="rect-1" parent="frame-layer" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry x="78.740" y="19.685" width="1555.118" height="1129.921" as="geometry" />
+        </mxCell>
+        <mxCell id="rect-2" parent="frame-layer" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry x="78.740" y="19.685" width="275.591" height="55.118" as="geometry" />
+        </mxCell>
+        <mxCell id="rect-3" parent="frame-layer" vertex="1" style="rounded=0;whiteSpace=wrap;html=0;fillColor=none;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry x="905.512" y="1090.551" width="728.346" height="59.055" as="geometry" />
+        </mxCell>
+        <mxCell id="line-4" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="933.071" y="1090.551" as="sourcePoint" />
+            <mxPoint x="933.071" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-5" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="972.441" y="1090.551" as="sourcePoint" />
+            <mxPoint x="972.441" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-6" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1062.992" y="1090.551" as="sourcePoint" />
+            <mxPoint x="1062.992" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-7" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1122.047" y="1090.551" as="sourcePoint" />
+            <mxPoint x="1122.047" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-8" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1161.417" y="1090.551" as="sourcePoint" />
+            <mxPoint x="1161.417" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-9" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1594.488" y="1090.551" as="sourcePoint" />
+            <mxPoint x="1594.488" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-10" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1633.858" y="1090.551" as="sourcePoint" />
+            <mxPoint x="1633.858" y="1149.606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-11" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=1.378;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905.512" y="1110.236" as="sourcePoint" />
+            <mxPoint x="1161.417" y="1110.236" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-12" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905.512" y="1129.921" as="sourcePoint" />
+            <mxPoint x="1161.417" y="1129.921" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line-13" parent="frame-layer" edge="1" style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1594.488" y="1110.236" as="sourcePoint" />
+            <mxPoint x="1633.858" y="1110.236" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="text-14" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Изм.">
+          <mxGeometry x="905.512" y="1128.346" width="27.559" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-15" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Лист">
+          <mxGeometry x="933.071" y="1128.346" width="39.370" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-16" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="№ докум.">
+          <mxGeometry x="972.441" y="1128.346" width="90.551" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-17" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Подп.">
+          <mxGeometry x="1062.992" y="1128.346" width="59.055" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-18" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Дата">
+          <mxGeometry x="1122.047" y="1128.346" width="39.370" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-19" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=43.47;fontColor=#000000;fontStyle=2;" value="К.Р. 24КИ09026 - 01 98 02">
+          <mxGeometry x="1161.417" y="1082.087" width="433.071" height="59.055" as="geometry" />
+        </mxCell>
+        <mxCell id="text-20" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Лист">
+          <mxGeometry x="1594.488" y="1088.976" width="39.370" height="19.685" as="geometry" />
+        </mxCell>
+        <mxCell id="text-21" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23.47;fontColor=#000000;fontStyle=2;" value="2">
+          <mxGeometry x="1594.488" y="1106.496" width="39.370" height="39.370" as="geometry" />
+        </mxCell>
+        <mxCell id="text-22" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=2;rotation=180;" value="К.Р. 24КИ09026 - 01">
+          <mxGeometry x="86.614" y="56.539" width="259.843" height="23.622" as="geometry" />
+        </mxCell>
+        <mxCell id="text-23" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=2;rotation=180;" value="98 02">
+          <mxGeometry x="86.614" y="25.745" width="259.843" height="23.622" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,22 @@
+{
+  "name": "Пример блок-схемы",
+  "nodes": [
+    {"id": "start", "type": "terminator", "text": "Начало", "col": 0, "row": 0},
+    {"id": "input", "type": "data", "text": "Ввод исходных данных", "col": 0, "row": 1},
+    {"id": "check", "type": "decision", "text": "Данные корректны?", "col": 0, "row": 2},
+    {"id": "save", "type": "process", "text": "Сохранить результат", "col": 0, "row": 3},
+    {"id": "error", "type": "process", "text": "Вывести сообщение об ошибке", "col": 1, "row": 2},
+    {"id": "err_conn", "type": "connector", "text": "1", "col": 1, "row": 3},
+    {"id": "join", "type": "connector", "text": "1", "col": 0, "row": 4},
+    {"id": "end", "type": "terminator", "text": "Конец", "col": 0, "row": 5}
+  ],
+  "edges": [
+    {"from": "start", "to": "input"},
+    {"from": "input", "to": "check"},
+    {"from": "check", "to": "save", "label": "Да"},
+    {"from": "check", "to": "error", "label": "Нет"},
+    {"from": "error", "to": "err_conn"},
+    {"from": "save", "to": "join"},
+    {"from": "join", "to": "end"}
+  ]
+}

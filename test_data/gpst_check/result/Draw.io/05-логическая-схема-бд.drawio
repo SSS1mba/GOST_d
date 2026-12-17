@@ -1,0 +1,450 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" compressed="false">
+  <diagram id="figure-5" name="Рисунок 5">
+    <mxGraphModel dx="2977" dy="1845" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1690" pageHeight="924" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="258" width="295" x="36" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="user-heading" connectable="0" parent="user" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="295" as="geometry" />
+        </mxCell>
+        <mxCell id="text-1" connectable="0" parent="user" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Пользователь" vertex="1">
+          <mxGeometry height="28.75" width="123.11" x="85.95" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-2" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="id" vertex="1">
+          <mxGeometry height="23.75" width="21.06" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-3" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="SERIAL (PK)" vertex="1">
+          <mxGeometry height="22.5" width="83.27" x="199.73" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-4" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="first_name" vertex="1">
+          <mxGeometry height="23.75" width="80.97" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-5" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="215.51" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-6" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="last_name" vertex="1">
+          <mxGeometry height="23.75" width="78.74" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-7" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="215.51" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-8" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="patronymic" vertex="1">
+          <mxGeometry height="23.75" width="79.29" x="12" y="137.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-9" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="215.51" y="138.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-10" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="phone" vertex="1">
+          <mxGeometry height="23.75" width="48.56" x="12" y="166.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-11" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR(20)" vertex="1">
+          <mxGeometry height="22.5" width="90.79" x="192.21" y="167.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-12" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="role" vertex="1">
+          <mxGeometry height="23.75" width="35.71" x="12" y="195.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-13" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="ENUM" vertex="1">
+          <mxGeometry height="22.5" width="43.67" x="239.33" y="196.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-14" connectable="0" parent="user" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="password_hash" vertex="1">
+          <mxGeometry height="23.75" width="112.94" x="12" y="224.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-15" connectable="0" parent="user" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="215.51" y="225.26" as="geometry" />
+        </mxCell>
+        <mxCell id="parent_student" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="113" width="302" x="474" y="98.0" as="geometry" />
+        </mxCell>
+        <mxCell id="parent_student-heading" connectable="0" parent="parent_student" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="302" as="geometry" />
+        </mxCell>
+        <mxCell id="text-16" connectable="0" parent="parent_student" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Родитель – ученик" vertex="1">
+          <mxGeometry height="28.75" width="171" x="65.5" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-17" connectable="0" parent="parent_student" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="parent_user_id" vertex="1">
+          <mxGeometry height="23.75" width="112.82" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-18" connectable="0" parent="parent_student" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="204.61" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-19" connectable="0" parent="parent_student" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="student_user_id" vertex="1">
+          <mxGeometry height="23.75" width="119.19" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-20" connectable="0" parent="parent_student" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="204.61" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="tutor_student" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="142" width="302" x="474" y="366" as="geometry" />
+        </mxCell>
+        <mxCell id="tutor_student-heading" connectable="0" parent="tutor_student" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="302" as="geometry" />
+        </mxCell>
+        <mxCell id="text-21" connectable="0" parent="tutor_student" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Репетитор – ученик" vertex="1">
+          <mxGeometry height="28.75" width="183.99" x="59.01" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-22" connectable="0" parent="tutor_student" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="tutor_user_id" vertex="1">
+          <mxGeometry height="23.75" width="102.21" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-23" connectable="0" parent="tutor_student" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="204.61" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-24" connectable="0" parent="tutor_student" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="student_user_id" vertex="1">
+          <mxGeometry height="23.75" width="119.19" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-25" connectable="0" parent="tutor_student" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="204.61" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-26" connectable="0" parent="tutor_student" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="is_active" vertex="1">
+          <mxGeometry height="23.75" width="68.45" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-27" connectable="0" parent="tutor_student" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="BOOLEAN" vertex="1">
+          <mxGeometry height="22.5" width="65.69" x="224.31" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="contract" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="200" width="316" x="899" y="98.0" as="geometry" />
+        </mxCell>
+        <mxCell id="contract-heading" connectable="0" parent="contract" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="316" as="geometry" />
+        </mxCell>
+        <mxCell id="text-28" connectable="0" parent="contract" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Договорённость" vertex="1">
+          <mxGeometry height="28.75" width="141.91" x="87.04" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-29" connectable="0" parent="contract" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="id" vertex="1">
+          <mxGeometry height="23.75" width="21.06" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-30" connectable="0" parent="contract" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="SERIAL (PK)" vertex="1">
+          <mxGeometry height="22.5" width="83.27" x="220.73" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-31" connectable="0" parent="contract" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="tutor_user_id" vertex="1">
+          <mxGeometry height="23.75" width="102.21" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-32" connectable="0" parent="contract" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-33" connectable="0" parent="contract" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="student_user_id" vertex="1">
+          <mxGeometry height="23.75" width="119.19" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-34" connectable="0" parent="contract" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-35" connectable="0" parent="contract" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="description" vertex="1">
+          <mxGeometry height="23.75" width="80.41" x="12" y="137.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-36" connectable="0" parent="contract" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="236.51" y="138.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-37" connectable="0" parent="contract" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="created_at" vertex="1">
+          <mxGeometry height="23.75" width="81.86" x="12" y="166.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-38" connectable="0" parent="contract" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="TIMESTAMP" vertex="1">
+          <mxGeometry height="22.5" width="79.04" x="224.96" y="167.26" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="200" width="316" x="899" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-heading" connectable="0" parent="payment" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="316" as="geometry" />
+        </mxCell>
+        <mxCell id="text-39" connectable="0" parent="payment" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Платёж" vertex="1">
+          <mxGeometry height="28.75" width="72.1" x="121.95" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-40" connectable="0" parent="payment" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="id" vertex="1">
+          <mxGeometry height="23.75" width="21.06" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-41" connectable="0" parent="payment" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="SERIAL (PK)" vertex="1">
+          <mxGeometry height="22.5" width="83.27" x="220.73" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-42" connectable="0" parent="payment" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="tutor_user_id" vertex="1">
+          <mxGeometry height="23.75" width="102.21" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-43" connectable="0" parent="payment" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-44" connectable="0" parent="payment" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="student_user_id" vertex="1">
+          <mxGeometry height="23.75" width="119.19" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-45" connectable="0" parent="payment" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-46" connectable="0" parent="payment" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="amount" vertex="1">
+          <mxGeometry height="23.75" width="56.49" x="12" y="137.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-47" connectable="0" parent="payment" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="NUMERIC(10,2)" vertex="1">
+          <mxGeometry height="22.5" width="93.44" x="210.56" y="138.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-48" connectable="0" parent="payment" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="payment_date" vertex="1">
+          <mxGeometry height="23.75" width="101.98" x="12" y="166.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-49" connectable="0" parent="payment" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="TIMESTAMP" vertex="1">
+          <mxGeometry height="22.5" width="79.04" x="224.96" y="167.26" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="345" width="316" x="899" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson-heading" connectable="0" parent="lesson" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="316" as="geometry" />
+        </mxCell>
+        <mxCell id="text-50" connectable="0" parent="lesson" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Занятие" vertex="1">
+          <mxGeometry height="28.75" width="78.19" x="118.91" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-51" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="id" vertex="1">
+          <mxGeometry height="23.75" width="21.06" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-52" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="SERIAL (PK)" vertex="1">
+          <mxGeometry height="22.5" width="83.27" x="220.73" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-53" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="tutor_user_id" vertex="1">
+          <mxGeometry height="23.75" width="102.21" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-54" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-55" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="student_user_id" vertex="1">
+          <mxGeometry height="23.75" width="119.19" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-56" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="244.66" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-57" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="subject" vertex="1">
+          <mxGeometry height="23.75" width="55.6" x="12" y="137.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-58" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="236.51" y="138.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-59" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="topic" vertex="1">
+          <mxGeometry height="23.75" width="40.18" x="12" y="166.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-60" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="236.51" y="167.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-61" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="planned_date" vertex="1">
+          <mxGeometry height="23.75" width="99.64" x="12" y="195.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-62" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="TIMESTAMP" vertex="1">
+          <mxGeometry height="22.5" width="79.04" x="224.96" y="196.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-63" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="duration_minutes" vertex="1">
+          <mxGeometry height="23.75" width="123.11" x="12" y="224.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-64" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT" vertex="1">
+          <mxGeometry height="22.5" width="29.06" x="274.94" y="225.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-65" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="price" vertex="1">
+          <mxGeometry height="23.75" width="41.18" x="12" y="253.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-66" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="NUMERIC(10,2)" vertex="1">
+          <mxGeometry height="22.5" width="93.44" x="210.56" y="254.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-67" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="status" vertex="1">
+          <mxGeometry height="23.75" width="51.35" x="12" y="282.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-68" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="ENUM" vertex="1">
+          <mxGeometry height="22.5" width="43.67" x="260.33" y="283.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-69" connectable="0" parent="lesson" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="created_at" vertex="1">
+          <mxGeometry height="23.75" width="81.86" x="12" y="311.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-70" connectable="0" parent="lesson" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="TIMESTAMP" vertex="1">
+          <mxGeometry height="22.5" width="79.04" x="224.96" y="312.26" as="geometry" />
+        </mxCell>
+        <mxCell id="material" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="171" width="315" x="1338" y="98.0" as="geometry" />
+        </mxCell>
+        <mxCell id="material-heading" connectable="0" parent="material" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="315" as="geometry" />
+        </mxCell>
+        <mxCell id="text-71" connectable="0" parent="material" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Учебный материал" vertex="1">
+          <mxGeometry height="28.75" width="165.59" x="74.71" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-72" connectable="0" parent="material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="id" vertex="1">
+          <mxGeometry height="23.75" width="21.06" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-73" connectable="0" parent="material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="SERIAL (PK)" vertex="1">
+          <mxGeometry height="22.5" width="83.27" x="219.73" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-74" connectable="0" parent="material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="author_user_id" vertex="1">
+          <mxGeometry height="23.75" width="112.94" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-75" connectable="0" parent="material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (FK)" vertex="1">
+          <mxGeometry height="22.5" width="59.34" x="243.66" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-76" connectable="0" parent="material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="url" vertex="1">
+          <mxGeometry height="23.75" width="28.33" x="12" y="108.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-77" connectable="0" parent="material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR(500)" vertex="1">
+          <mxGeometry height="22.5" width="98.2" x="204.8" y="109.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-78" connectable="0" parent="material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;" value="description" vertex="1">
+          <mxGeometry height="23.75" width="80.41" x="12" y="137.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-79" connectable="0" parent="material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="VARCHAR" vertex="1">
+          <mxGeometry height="22.5" width="67.49" x="235.51" y="138.26" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson_material" parent="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;" vertex="1">
+          <mxGeometry height="113" width="344" x="1309" y="591" as="geometry" />
+        </mxCell>
+        <mxCell id="lesson_material-heading" connectable="0" parent="lesson_material" style="shape=rectangle;html=0;fillColor=#EDEDED;strokeColor=#5E5E5E;strokeWidth=1.35;" vertex="1">
+          <mxGeometry height="45" width="344" as="geometry" />
+        </mxCell>
+        <mxCell id="text-80" connectable="0" parent="lesson_material" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;" value="Занятие – учебный материал" vertex="1">
+          <mxGeometry height="28.75" width="259.62" x="42.19" y="9.61" as="geometry" />
+        </mxCell>
+        <mxCell id="text-81" connectable="0" parent="lesson_material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="lesson_id" vertex="1">
+          <mxGeometry height="23.75" width="73.71" x="12" y="50.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-82" connectable="0" parent="lesson_material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="246.61" y="51.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-83" connectable="0" parent="lesson_material" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="educational_material_id" vertex="1">
+          <mxGeometry height="23.75" width="167.81" x="12" y="79.33" as="geometry" />
+        </mxCell>
+        <mxCell id="text-84" connectable="0" parent="lesson_material" style="text;html=0;align=right;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="INT (PK, FK)" vertex="1">
+          <mxGeometry height="22.5" width="85.39" x="246.61" y="80.26" as="geometry" />
+        </mxCell>
+        <mxCell id="link-1" edge="1" parent="1" source="user" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.15116;entryX=0.0;entryY=0.37168;" target="parent_student">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="374" y="244" />
+              <mxPoint x="374" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-2" edge="1" parent="1" source="user" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.26744;entryX=0.0;entryY=0.72566;" target="parent_student">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="418" y="274" />
+              <mxPoint x="418" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-3" edge="1" parent="1" source="user" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.62403;entryX=0.0;entryY=0.30986;" target="tutor_student">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="378" y="366" />
+              <mxPoint x="378" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-4" edge="1" parent="1" source="user" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.86434;entryX=0.0;entryY=0.58451;" target="tutor_student">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="412" y="428" />
+              <mxPoint x="412" y="449" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-8" edge="1" parent="1" source="lesson" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.30435;entryX=0.0;entryY=0.72566;" target="lesson_material">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-9" edge="1" parent="1" source="material" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.50159;exitY=1.0;entryX=0.5436;entryY=0.0;" target="lesson_material">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-10" parent="1" source="user" target="contract" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.216949;exitY=0.0;entryX=0.0;entryY=0.455;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="78" />
+              <mxPoint x="800" y="78" />
+              <mxPoint x="800" y="189" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-11" parent="1" source="user" target="contract" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.352542;exitY=0.0;entryX=0.0;entryY=0.6;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="88" />
+              <mxPoint x="820" y="88" />
+              <mxPoint x="820" y="218" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-12" parent="1" source="user" target="payment" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.348837;entryX=0.0;entryY=0.455;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="295" />
+              <mxPoint x="850" y="417" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-13" parent="1" source="user" target="payment" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.484496;entryX=0.0;entryY=0.6;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="330" />
+              <mxPoint x="870" y="446" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-14" parent="1" source="user" target="lesson" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.115254;exitY=1.0;entryX=0.0;entryY=0.26377;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="659" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-15" parent="1" source="user" target="lesson" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.233898;exitY=1.0;entryX=0.0;entryY=0.34783;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="105" y="688" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-16" parent="1" source="user" target="material" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=ERone;endArrow=ERmany;startSize=11;endSize=11;startFill=0;endFill=0;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.555932;exitY=0.0;entryX=0.48254;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="68" />
+              <mxPoint x="1490" y="68" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="text-85" connectable="0" parent="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="родитель" vertex="1">
+          <mxGeometry height="22.5" width="69.93" x="388.04" y="108.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-86" connectable="0" parent="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="ученик" vertex="1">
+          <mxGeometry height="22.5" width="53.94" x="418.03" y="149.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-87" connectable="0" parent="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="репетитор" vertex="1">
+          <mxGeometry height="22.5" width="80.09" x="390.95" y="378.26" as="geometry" />
+        </mxCell>
+        <mxCell id="text-88" connectable="0" parent="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;" value="ученик" vertex="1">
+          <mxGeometry height="22.5" width="53.94" x="419.03" y="417.26" as="geometry" />
+        </mxCell>
+        <mxCell id="pXZ2Q6GqM7zjH_CAQ4Un-1" parent="1" style="text;whiteSpace=wrap;html=1;" value="&lt;span style=&quot;color: rgb(32, 32, 32); font-family: &amp;quot;OpenGOST type B&amp;quot;; font-style: italic; font-weight: 700; white-space: nowrap;&quot;&gt;&lt;font style=&quot;font-size: 41px;&quot;&gt;Логическая схема БД&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="142" width="637.47" x="743" y="5.33" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c1" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="репетитор">
+          <mxGeometry x="812" y="164" width="68" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-c2" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="ученик">
+          <mxGeometry x="828" y="193" width="46" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-p1" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="репетитор">
+          <mxGeometry x="780" y="392" width="68" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-p2" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="ученик">
+          <mxGeometry x="812" y="421" width="46" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-l1" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="репетитор">
+          <mxGeometry x="790" y="634" width="68" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-l2" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="ученик">
+          <mxGeometry x="790" y="663" width="46" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-m" parent="1" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=15;fontColor=#202020;fontStyle=2;" value="автор">
+          <mxGeometry x="1400" y="43" width="46" height="19" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=3;" value="Обозначения:">
+          <mxGeometry x="40" y="694" width="200" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=17;fontColor=#202020;fontStyle=2;" value="1 : N – связь «один ко многим» (воронья лапка у стороны N)">
+          <mxGeometry x="40" y="724" width="460" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2" parent="1" vertex="1" style="text;html=0;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=17;fontColor=#202020;fontStyle=2;" value="PK – первичный ключ;  FK – внешний ключ">
+          <mxGeometry x="40" y="750" width="360" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

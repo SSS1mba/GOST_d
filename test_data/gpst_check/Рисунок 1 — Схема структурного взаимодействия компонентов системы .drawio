@@ -1,0 +1,81 @@
+<mxfile host="Electron">
+  <diagram name="Страница-1" id="Q7yn7nD0OmqUWp24qwuJ">
+    <mxGraphModel dx="1001" dy="1314" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client_box" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=30;fillColor=#DAE8FC;strokeColor=#6c8ebf;fontStyle=1;fontSize=14;" value="Клиентская часть (SPA)" vertex="1">
+          <mxGeometry height="400" width="220" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="react_ui" parent="client_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="UI Компоненты (React)" vertex="1">
+          <mxGeometry height="40" width="170" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="react_router" parent="client_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="React Router (Навигация)" vertex="1">
+          <mxGeometry height="40" width="170" x="30" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_context" parent="client_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="Auth Context (Состояние)" vertex="1">
+          <mxGeometry height="40" width="170" x="30" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="axios_client" parent="client_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="Axios (HTTP Client)" vertex="1">
+          <mxGeometry height="40" width="170" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="local_storage" parent="client_box" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#f5f5f5;strokeColor=#666666;" value="LocalStorage (JWT)" vertex="1">
+          <mxGeometry height="50" width="130" x="50" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_local" edge="1" parent="client_box" source="auth_context" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" target="local_storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="server_box" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=30;fillColor=#D5E8D4;strokeColor=#82b366;fontStyle=1;fontSize=14;" value="Серверная часть (ASP.NET Core Web API)" vertex="1">
+          <mxGeometry height="480" width="280" x="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="middlewares" parent="server_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="Middlewares (Auth, Exceptions)" vertex="1">
+          <mxGeometry height="40" width="240" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="api_layer" parent="server_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="API Layer (Controllers)" vertex="1">
+          <mxGeometry height="40" width="240" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="app_layer" parent="server_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="Application Layer (Use Cases)" vertex="1">
+          <mxGeometry height="40" width="240" x="20" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="domain_layer" parent="server_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="Domain Layer (Entities)" vertex="1">
+          <mxGeometry height="40" width="240" x="20" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="infra_layer" parent="server_box" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="Infrastructure Layer (Repositories, JWT)" vertex="1">
+          <mxGeometry height="40" width="240" x="20" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" edge="1" parent="server_box" source="middlewares" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#000000;" target="api_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" edge="1" parent="server_box" source="api_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#000000;" target="app_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" edge="1" parent="server_box" source="app_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#000000;dashed=1;" target="domain_layer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" edge="1" parent="server_box" source="app_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#000000;" target="infra_layer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="250" />
+              <mxPoint x="140" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="db_box" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=30;fillColor=#F8CECC;strokeColor=#b85450;fontStyle=1;fontSize=14;" value="База данных" vertex="1">
+          <mxGeometry height="280" width="180" x="700" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="db_box" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#b85450;fontStyle=1;" value="PostgreSQL 16" vertex="1">
+          <mxGeometry height="60" width="130" x="25" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tables" parent="db_box" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffffff;strokeColor=#b85450;" value="Таблицы:&#xa;users&#xa;lessons&#xa;payments&#xa;tutor_student&#xa;parent_student" vertex="1">
+          <mxGeometry height="100" width="130" x="25" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" edge="1" parent="1" source="axios_client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#000000;strokeWidth=2;" target="middlewares">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" edge="1" parent="1" source="infra_layer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#000000;strokeWidth=2;" target="postgres">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

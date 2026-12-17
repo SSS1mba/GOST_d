@@ -1,0 +1,113 @@
+<mxfile host="Electron">
+  <diagram name="Страница-1" id="Q7yn7nD0OmqUWp24qwuJ">
+    <mxGraphModel dx="1387" dy="1300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Начало&lt;br&gt;(Переход по ссылке)" vertex="1">
+          <mxGeometry height="60" width="200" x="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="get_token" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Фронтенд:&lt;br&gt;GET /invites/{token}" vertex="1">
+          <mxGeometry height="60" width="200" x="300" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="check_token" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="JWT валиден?" vertex="1">
+          <mxGeometry height="100" width="160" x="320" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="err_410" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;strokeWidth=2;" value="Фронтенд:&lt;br&gt;&quot;Ссылка истекла&quot;" vertex="1">
+          <mxGeometry height="60" width="160" x="560" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="end1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Конец" vertex="1">
+          <mxGeometry height="50" width="100" x="590" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="check_auth" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Пользователь&lt;br&gt;авторизован?" vertex="1">
+          <mxGeometry height="100" width="160" x="320" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="login" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;strokeWidth=2;" value="Редирект на /login&lt;br&gt;и возврат по ссылке" vertex="1">
+          <mxGeometry height="60" width="180" x="60" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="accept" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Бэкенд:&lt;br&gt;POST /invites/{token}/accept" vertex="1">
+          <mxGeometry height="60" width="200" x="300" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="check_phone" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Телефон совпадает&lt;br&gt;с target_phone?" vertex="1">
+          <mxGeometry height="100" width="180" x="310" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="err_403" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;strokeWidth=2;" value="Бэкенд:&lt;br&gt;403 Forbidden" vertex="1">
+          <mxGeometry height="60" width="160" x="560" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="end2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Конец" vertex="1">
+          <mxGeometry height="50" width="100" x="590" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="check_rel" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Связь уже&lt;br&gt;существует?" vertex="1">
+          <mxGeometry height="100" width="180" x="310" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="create_rel" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Создание записи в БД&lt;br&gt;(parent_student / tutor_student)" vertex="1">
+          <mxGeometry height="60" width="240" x="280" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="success" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Фронтенд:&lt;br&gt;&quot;Успешно добавлен!&quot; -&gt; /dashboard" vertex="1">
+          <mxGeometry height="60" width="240" x="280" y="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="end3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=14;strokeWidth=2;" value="Конец" vertex="1">
+          <mxGeometry height="50" width="100" x="350" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="get_token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="get_token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="check_token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_no" edge="1" parent="1" source="check_token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="err_410">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="err_410" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="end1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_yes" edge="1" parent="1" source="check_token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="check_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6_no" edge="1" parent="1" source="check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7_loop" edge="1" parent="1" source="login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;dashed=1;" target="check_auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="430" />
+              <mxPoint x="250" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8_yes" edge="1" parent="1" source="check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="accept">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="accept" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="check_phone">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10_no" edge="1" parent="1" source="check_phone" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="err_403">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="err_403" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="end2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12_yes" edge="1" parent="1" source="check_phone" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="check_rel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13_no" edge="1" parent="1" source="check_rel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="create_rel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14_yes" edge="1" parent="1" source="check_rel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="success">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="550" y="810" />
+              <mxPoint x="550" y="1030" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="create_rel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="success">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;endArrow=classic;" target="end3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="figure-1" name="Рисунок 1">
+    <mxGraphModel grid="0" guides="1" page="1" pageScale="1" pageWidth="1470" pageHeight="678" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="client" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FCFCFC;strokeColor=#777777;strokeWidth=1.6;dashed=1;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="35" y="30" width="365" height="605" />
+        </mxCell>
+        <mxCell id="server" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FCFCFC;strokeColor=#777777;strokeWidth=1.6;dashed=1;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="553" y="30" width="476" height="605" />
+        </mxCell>
+        <mxCell id="database" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FCFCFC;strokeColor=#777777;strokeWidth=1.6;dashed=1;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="1163" y="30" width="272" height="605" />
+        </mxCell>
+        <mxCell id="ui" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="60" y="101" width="315" height="57" />
+        </mxCell>
+        <mxCell id="router" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="60" y="174" width="315" height="57" />
+        </mxCell>
+        <mxCell id="auth" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="60" y="247" width="315" height="57" />
+        </mxCell>
+        <mxCell id="axios" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="60" y="380" width="315" height="57" />
+        </mxCell>
+        <mxCell id="storage" parent="1" vertex="1" style="shape=cylinder3;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="119" y="498" width="198" height="85" />
+        </mxCell>
+        <mxCell id="middlewares" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="597" y="101" width="386" height="71" />
+        </mxCell>
+        <mxCell id="controllers" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="597" y="202" width="386" height="71" />
+        </mxCell>
+        <mxCell id="usecases" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="597" y="303" width="386" height="71" />
+        </mxCell>
+        <mxCell id="domain" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="573" y="467" width="192" height="103" />
+        </mxCell>
+        <mxCell id="infra" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="798" y="467" width="212" height="103" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" vertex="1" style="shape=cylinder3;html=0;rounded=0;fillColor=#F2F2F2;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="1200" y="217" width="198" height="90" />
+        </mxCell>
+        <mxCell id="tables" parent="1" vertex="1" style="shape=rectangle;html=0;rounded=0;fillColor=#FFFFFF;strokeColor=#5E5E5E;strokeWidth=1.6;dashed=0;dashPattern=6 5;shadow=0;size=14;">
+          <mxGeometry as="geometry" x="1187" y="363" width="224" height="190" />
+        </mxCell>
+        <mxCell id="link-1" parent="1" source="auth" target="storage" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=open;startSize=11;endSize=11;startFill=0;endFill=0;dashed=1;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.0;exitY=0.49123;entryX=0.0;entryY=0.52941;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="46" y="275" />
+              <mxPoint x="46" y="543" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-2" parent="1" source="axios" target="middlewares" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.50877;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="475" y="409" />
+              <mxPoint x="475" y="136.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-3" parent="1" source="middlewares" target="controllers" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="link-4" parent="1" source="controllers" target="usecases" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="link-5" parent="1" source="usecases" target="domain" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=open;startSize=11;endSize=11;startFill=0;endFill=0;dashed=1;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.18653;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="link-6" parent="1" source="usecases" target="infra" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=0.79534;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="link-7" parent="1" source="infra" target="postgres" edge="1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.7;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;dashPattern=6 5;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.49515;entryX=0.0;entryY=0.6;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1093" y="518" />
+              <mxPoint x="1093" y="271" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="text-1" parent="client" vertex="1" connectable="0" value="Клиентская часть · React SPA" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=24;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="44.30" y="8.68" width="276.40" height="30.00" />
+        </mxCell>
+        <mxCell id="text-2" parent="server" vertex="1" connectable="0" value="Серверная часть · ASP.NET Core Web API" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=24;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="54.34" y="8.68" width="367.32" height="30.00" />
+        </mxCell>
+        <mxCell id="text-3" parent="database" vertex="1" connectable="0" value="База данных" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=24;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="77.07" y="8.68" width="117.86" height="30.00" />
+        </mxCell>
+        <mxCell id="text-4" parent="ui" vertex="1" connectable="0" value="Компоненты интерфейса React" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=21;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="34.96" y="15.48" width="245.08" height="26.25" />
+        </mxCell>
+        <mxCell id="text-5" parent="router" vertex="1" connectable="0" value="Навигация · React Router" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=21;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="56.21" y="15.48" width="202.58" height="26.25" />
+        </mxCell>
+        <mxCell id="text-6" parent="auth" vertex="1" connectable="0" value="Состояние входа · Auth Context" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=21;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="33.05" y="15.48" width="248.91" height="26.25" />
+        </mxCell>
+        <mxCell id="text-7" parent="axios" vertex="1" connectable="0" value="HTTP-клиент · Axios" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=21;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="74.74" y="15.48" width="165.52" height="26.25" />
+        </mxCell>
+        <mxCell id="text-8" parent="storage" vertex="1" connectable="0" value="LocalStorage" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="42.99" y="22.20" width="112.01" height="28.75" />
+        </mxCell>
+        <mxCell id="text-9" parent="storage" vertex="1" connectable="0" value="Хранение JWT" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="46.33" y="52.92" width="105.34" height="23.75" />
+        </mxCell>
+        <mxCell id="text-10" parent="middlewares" vertex="1" connectable="0" value="Промежуточные обработчики" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="65.96" y="8.20" width="254.07" height="28.75" />
+        </mxCell>
+        <mxCell id="text-11" parent="middlewares" vertex="1" connectable="0" value="Аутентификация и исключения" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="80.65" y="38.92" width="224.70" height="23.75" />
+        </mxCell>
+        <mxCell id="text-12" parent="controllers" vertex="1" connectable="0" value="Слой API" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="152.96" y="8.20" width="80.08" height="28.75" />
+        </mxCell>
+        <mxCell id="text-13" parent="controllers" vertex="1" connectable="0" value="Контроллеры" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="143.85" y="38.92" width="98.29" height="23.75" />
+        </mxCell>
+        <mxCell id="text-14" parent="usecases" vertex="1" connectable="0" value="Прикладной слой" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="118.93" y="8.20" width="148.14" height="28.75" />
+        </mxCell>
+        <mxCell id="text-15" parent="usecases" vertex="1" connectable="0" value="Сценарии использования" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="104.68" y="38.92" width="176.64" height="23.75" />
+        </mxCell>
+        <mxCell id="text-16" parent="domain" vertex="1" connectable="0" value="Доменный слой" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="30.05" y="24.20" width="131.90" height="28.75" />
+        </mxCell>
+        <mxCell id="text-17" parent="domain" vertex="1" connectable="0" value="Сущности" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="58.31" y="54.92" width="75.38" height="23.75" />
+        </mxCell>
+        <mxCell id="text-18" parent="infra" vertex="1" connectable="0" value="Инфраструктура" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="31.19" y="24.20" width="149.62" height="28.75" />
+        </mxCell>
+        <mxCell id="text-19" parent="infra" vertex="1" connectable="0" value="Репозитории и JWT" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="34.39" y="54.92" width="143.22" height="23.75" />
+        </mxCell>
+        <mxCell id="text-20" parent="postgres" vertex="1" connectable="0" value="PostgreSQL 16" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="36.77" y="36.20" width="124.46" height="28.75" />
+        </mxCell>
+        <mxCell id="text-21" parent="tables" vertex="1" connectable="0" value="Основные таблицы" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23;fontColor=#202020;fontStyle=3;">
+          <mxGeometry as="geometry" x="30.02" y="44.70" width="163.96" height="28.75" />
+        </mxCell>
+        <mxCell id="text-22" parent="tables" vertex="1" connectable="0" value="users, lessons, payments" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="22.95" y="75.42" width="178.09" height="23.75" />
+        </mxCell>
+        <mxCell id="text-23" parent="tables" vertex="1" connectable="0" value="tutor_student" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="61.62" y="98.42" width="100.75" height="23.75" />
+        </mxCell>
+        <mxCell id="text-24" parent="tables" vertex="1" connectable="0" value="parent_student" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=19;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="56.31" y="121.42" width="111.37" height="23.75" />
+        </mxCell>
+        <mxCell id="text-25" parent="1" vertex="1" connectable="0" value="JWT" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="53.14" y="458.26" width="33.72" height="22.50" />
+        </mxCell>
+        <mxCell id="text-26" parent="1" vertex="1" connectable="0" value="HTTPS / JSON" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="425.36" y="105.26" width="101.27" height="22.50" />
+        </mxCell>
+        <mxCell id="text-27" parent="1" vertex="1" connectable="0" value="сущности" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="688.56" y="410.26" width="70.88" height="22.50" />
+        </mxCell>
+        <mxCell id="text-28" parent="1" vertex="1" connectable="0" value="репозитории" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="915.29" y="410.26" width="91.42" height="22.50" />
+        </mxCell>
+        <mxCell id="text-29" parent="1" vertex="1" connectable="0" value="Npgsql" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=1;fontFamily=OpenGOST type B;fontSize=18;fontColor=#202020;fontStyle=2;">
+          <mxGeometry as="geometry" x="1099.14" y="239.26" width="51.72" height="22.50" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
