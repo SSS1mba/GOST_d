@@ -258,9 +258,10 @@ def validate_spec(spec):
     if len(ends) == 0:
         raise SpecError("нет блока «Конец»")
     if len(ends) > 1 and not allow_multi:
-        raise SpecError("несколько блоков «Конец» (%d): по правилам скилла/методички ветви ошибок "
-                        "завершайте соединителем с одинаковой меткой (в ГОСТ 19.701-90 такого запрета нет); "
-                        "либо укажите allow_multiple_ends=true, если так требует методичка" % len(ends))
+        raise SpecError("несколько блоков «Конец» (%d): оставьте один «Конец» и сведите ветви "
+                        "к нему стрелками (вход слева/сверху); соединитель с одинаковой меткой — "
+                        "только если стрелку провести нельзя; либо укажите allow_multiple_ends=true, "
+                        "если так требует методичка" % len(ends))
     # соединители — парами с одинаковой меткой
     seen = {}
     for lab in connector_labels:
@@ -501,6 +502,16 @@ def build_drawio(spec, out_path):
             arr = ET.SubElement(g, "Array", {"as": "points"})
             for x, y in e["waypoints"]:
                 ET.SubElement(arr, "mxPoint", {"x": "%.2f" % x, "y": "%.2f" % y})
+        if e["label"].strip():
+            # Подпись не должна лежать на линии/закрывать её: сдвигаем в сторону.
+            # Вертикальная связь — вправо от линии, горизонтальная — вверх.
+            if e["from_side"] in ("top", "bottom"):
+                ox = max(18.0, len(e["label"]) * FS_SMALL * 0.5 / 2.0 + 10.0)
+                oy = 0.0
+            else:
+                ox = 0.0
+                oy = -(FS_SMALL / 2.0 + 8.0)
+            ET.SubElement(g, "mxPoint", {"x": "%.1f" % ox, "y": "%.1f" % oy, "as": "offset"})
         root.append(c)
     ET.indent(mxfile, space="  ")
     tree = ET.ElementTree(mxfile)

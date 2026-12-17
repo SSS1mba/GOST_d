@@ -38,11 +38,17 @@ def read_page(path):
     return float(model.get("pageWidth", 0)), float(model.get("pageHeight", 0))
 
 
-def wait_file(path, timeout=30.0):
+def wait_file(path, timeout=60.0):
+    # Ждём не только появления файла, но и стабилизации размера: draw.io на Windows
+    # может вернуть управление раньше, чем допишет PNG/PDF (иначе экспорт обрежется).
     t0 = time.time()
+    last_size = -1
     while time.time() - t0 < timeout:
-        if path.exists() and path.stat().st_size > 500:
-            return True
+        if path.exists():
+            size = path.stat().st_size
+            if size > 500 and size == last_size:
+                return True
+            last_size = size
         time.sleep(0.3)
     return False
 
@@ -76,60 +82,57 @@ def main():
     base = src.stem
     with tempfile.TemporaryDirectory(prefix="gost_export_") as td:
         td = Path(td)
-        if not args.no_png:
-            try:
-                from PIL import Image
-            except Exception:
-                print("ОШИБКА: для PNG нужен Pillow (pip install pillow)", file=sys.stderr)
-                sys.exit(1)
-            tmp = td / "page.png"
-            subprocess.run([exe, "--export", "--format", "png", "--size", "page",
-                            "--scale", str(args.scale), "--output", str(tmp), str(src)],
-                           capture_output=True, text=True, timeout=120)
-            if not wait_file(tmp):
-                print("ОШИБКА: draw.io не создал PNG", file=sys.stderr)
-                sys.exit(1)
-            im = Image.open(tmp).convert("RGB")
-            ew, eh = round(pw * args.scale), round(ph * args.scale)
-            if im.size == (ew + 2, eh + 2):
-                im = im.crop((1, 1, im.size[0] - 1, im.size[1] - 1))
-            elif im.size != (ew, eh):
-                print("ВНИМАНИЕ: размер PNG %s не совпал с ожидаемым (%d×%d); сохранён как есть"
-                      % (im.size, ew, eh))
-            out = outdir / "PNG" / (base + ".png")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            im.save(out, dpi=(args.dpi, args.dpi))
-            print("PNG:", out, im.size, "dpi", args.dpi)
-        if not args.no_svg:
+        if not (args.no_png and args.no_svg):
             try:
                 import pymupdf
             except Exception:
-                print("ОШИБКА: для SVG нужен PyMuPDF (pip install pymupdf)", file=sys.stderr)
+                print("ОШИБКА: для PNG/SVG нужен PyMuPDF (pip install pymupdf)", file=sys.stderr)
                 sys.exit(1)
+            # Один PDF из draw.io: векторный, без ограничения размера растрового экспорта
+            # (draw.io PNG-экспорт обрезает большие листы на ~100 МБ битмапа).
             tmp_pdf = td / "page.pdf"
             subprocess.run([exe, "--export", "--format", "pdf", "--size", "page",
                             "--output", str(tmp_pdf), str(src)],
                            capture_output=True, text=True, timeout=120)
             if not wait_file(tmp_pdf):
-                print("ОШИБКА: draw.io не создал PDF для SVG", file=sys.stderr)
+                print("ОШИБКА: draw.io не создал PDF", file=sys.stderr)
                 sys.exit(1)
             doc = pymupdf.open(str(tmp_pdf))
             page = doc[0]
-            svg = page.get_svg_image(text_as_path=True)
-            pdf_w, pdf_h = page.rect.width, page.rect.height
-            title = escape(base.replace("_", " "))
-            svg = re.sub(r'<svg ([^>]*?)width="[^"]+" height="[^"]+"',
-                         lambda m: '<svg ' + m.group(1) + 'width="%d" height="%d"' % (round(pw), round(ph)),
-                         svg, count=1)
-            m = re.match(r'(<svg[^>]*>)', svg)
-            inject = ('\n<title>%s</title>\n<rect x="0" y="0" width="%.2f" height="%.2f" fill="#FFFFFF"/>'
-                      % (title, pdf_w, pdf_h))
-            svg = svg[:m.end()] + inject + svg[m.end():]
-            out = outdir / "SVG" / (base + ".svg")
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(svg, encoding="utf-8")
+            if not args.no_png:
+                try:
+                    from PIL import Image
+                except Exception:
+                    print("ОШИБКА: для PNG нужен Pillow (pip install pillow)", file=sys.stderr)
+                    doc.close()
+                    sys.exit(1)
+                ew, eh = round(pw * args.scale), round(ph * args.scale)
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(ew / page.rect.width,
+                                                             eh / page.rect.height),
+                                      alpha=False)
+                tmp = td / "page.png"
+                pix.save(str(tmp))
+                im = Image.open(tmp).convert("RGB")
+                out = outdir / "PNG" / (base + ".png")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                im.save(out, dpi=(args.dpi, args.dpi))
+                print("PNG:", out, im.size, "dpi", args.dpi)
+            if not args.no_svg:
+                svg = page.get_svg_image(text_as_path=True)
+                pdf_w, pdf_h = page.rect.width, page.rect.height
+                title = escape(base.replace("_", " "))
+                svg = re.sub(r'<svg ([^>]*?)width="[^"]+" height="[^"]+"',
+                             lambda m: '<svg ' + m.group(1) + 'width="%d" height="%d"' % (round(pw), round(ph)),
+                             svg, count=1)
+                m = re.match(r'(<svg[^>]*>)', svg)
+                inject = ('\n<title>%s</title>\n<rect x="0" y="0" width="%.2f" height="%.2f" fill="#FFFFFF"/>'
+                          % (title, pdf_w, pdf_h))
+                svg = svg[:m.end()] + inject + svg[m.end():]
+                out = outdir / "SVG" / (base + ".svg")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(svg, encoding="utf-8")
+                print("SVG:", out, "text elements:", svg.count("<text"))
             doc.close()
-            print("SVG:", out, "text elements:", svg.count("<text"))
     if not args.no_font:
         candidates = [
             Path(__file__).resolve().parent.parent / "assets" / "font",

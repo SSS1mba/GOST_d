@@ -212,6 +212,28 @@ class Tests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0, name + ": " + r.stdout)
             self.assertIn(frag, r.stderr, name + ": " + r.stderr)
 
+    def test_label_needs_offset(self):
+        def f(root):
+            for c in root.iter("mxCell"):
+                if c.get("id") == "edge-3" and (c.get("value") or "").strip():
+                    g = c.find("mxGeometry")
+                    for pt in list(g.findall("mxPoint")):
+                        if pt.get("as") == "offset":
+                            g.remove(pt)
+        r = self.check(self.mutate(f))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("без смещения", r.stdout)
+
+    def test_short_link_gap(self):
+        def f(root):
+            cells = {c.get("id"): c for c in root.iter("mxCell")}
+            gs = cells["node-start"].find("mxGeometry")
+            gi = cells["node-input"].find("mxGeometry")
+            gi.set("y", str(float(gs.get("y")) + float(gs.get("height")) + 6))
+        r = self.check(self.mutate(f))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("слишком близко", r.stdout)
+
     def test_frame_graph26_not_overlapped_and_empty_fields_warn(self):
         # 9 широких блоков по вертикали: схема почти на всю высоту A3 и пересекает графу 26,
         # должна съехать ниже неё

@@ -429,8 +429,9 @@ class Validator:
         if len(ends) == 0:
             self.err("нет блока «Конец»")
         elif len(ends) > 1 and not self.allow_multiple_ends:
-            self.err("несколько блоков «Конец» (%d): ветви ошибок завершайте соединителем с одинаковой меткой "
-                     "(или --allow-multiple-ends, если так требует методичка)" % len(ends))
+            self.err("несколько блоков «Конец» (%d): оставьте один «Конец» и сведите ветви стрелками "
+                     "(соединитель — только если стрелку провести нельзя; или --allow-multiple-ends, "
+                     "если так требует методичка)" % len(ends))
         for lab, cnt in connector_counts.items():
             if cnt < 2 or cnt % 2 != 0:
                 self.err("соединитель «%s» не имеет пары (встречается %d раз)" % (lab, cnt))
@@ -458,6 +459,24 @@ class Validator:
             if not (e.get("value") or "").strip() and shapes.get(s) == "decision":
                 self.err("выход из ромба %s (линия %s → %s) без подписи условия («Да»/«Нет»; ГОСТ 19.701-90 п. 4.3.1.2)"
                          % (s, eid, t))
+            if (e.get("value") or "").strip():
+                # Подпись, лежащая по центру линии (без offset), перекрывает линию и стрелку.
+                off = None
+                g0 = e.find("mxGeometry")
+                if g0 is not None:
+                    for pt in g0.findall("mxPoint"):
+                        if pt.get("as") == "offset":
+                            off = pt
+                            break
+                try:
+                    ox = float(off.get("x", 0) or 0) if off is not None else 0.0
+                    oy = float(off.get("y", 0) or 0) if off is not None else 0.0
+                except ValueError:
+                    ox = oy = 0.0
+                if abs(ox) < 1.0 and abs(oy) < 1.0:
+                    self.err("линия %s: подпись «%s» лежит на линии без смещения (offset) — "
+                             "сдвиньте подпись рядом с линией, чтобы не перекрывать линию/стрелку"
+                             % (eid, str(e.get("value")).strip()))
             # ГОСТ 19.701-90 п. 4.2.4: выход справа/снизу, вход слева/сверху
             has_exit = "exitX" in st or "exitY" in st
             has_entry = "entryX" in st or "entryY" in st
@@ -519,6 +538,33 @@ class Validator:
                 for e in out[cid]:
                     if not (e.get("value") or "").strip():
                         pass  # уже сообщено выше
+        # Читаемость: слишком близкие блоки — стрелка закрывает линию/упирается в блок.
+        MIN_LINK_GAP = 28.0   # px (~7 мм)
+        REC_LINK_GAP = 40.0   # px (~10 мм)
+        checked_pairs = set()
+        for e in content_edges:
+            s, t = e.get("source"), e.get("target")
+            if s not in rects or t not in rects:
+                continue
+            pair = tuple(sorted((s, t)))
+            if pair in checked_pairs:
+                continue
+            checked_pairs.add(pair)
+            sx0, sy0, sw0, sh0 = rects[s]
+            tx0, ty0, tw0, th0 = rects[t]
+            dx = max(tx0 - (sx0 + sw0), sx0 - (tx0 + tw0), 0.0)
+            dy = max(ty0 - (sy0 + sh0), sy0 - (ty0 + th0), 0.0)
+            gap = (dx * dx + dy * dy) ** 0.5
+            if gap < MIN_LINK_GAP:
+                self.err("линия %s (%s→%s): блоки слишком близко, зазор %.0f px ≈ %.1f мм — "
+                         "стрелка закрывает линию; раздвиньте блоки (минимум %d px ≈ %.0f мм, "
+                         "рекомендуется %d–50 px)" % (e.get("id"), s, t, gap, mm(gap),
+                                                         int(MIN_LINK_GAP), mm(MIN_LINK_GAP),
+                                                         int(REC_LINK_GAP)))
+            elif gap < REC_LINK_GAP:
+                self.warn("линия %s (%s→%s): короткая связь, зазор %.0f px ≈ %.1f мм — линия "
+                          "за стрелкой почти не видна; рекомендуется %d–50 px"
+                          % (e.get("id"), s, t, gap, mm(gap), int(REC_LINK_GAP)))
 
     def report(self):
         print("Проверка:", self.path, "(вид:", self.kind + (", самостоятельный документ" if self.standalone else ""), ")")
