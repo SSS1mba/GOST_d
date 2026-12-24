@@ -18,29 +18,55 @@ from drawio_common import load_pages, page_size, parse_style
 K = 100.0 / 25.4
 FORMATS_MM = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420),
               "A2": (420, 594), "A1": (594, 841), "A0": (841, 1189)}
-DEFAULT_FONT = "OpenGOST type B"
+DEFAULT_FONT = "GOST Type BU"
+DEFAULT_CAP_RATIO = 1002.0 / 1460.0
 LIGHT_GRAYS = (255, 242, 237, 252, 230, 245, 250, 255)
-# ГОСТ 2.304-81: ряд размеров шрифта h, мм → px для OpenGOST type B (capHeight/em=0.588)
+# ГОСТ 2.304-81: ряд размеров шрифта h, мм → px по capHeight/em выбранного TTF
 FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
-FONT_ROW_PX = tuple(h / (0.588 * 0.254) for h in FONT_ROW_MM)
 FONT_FILES = {
-    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
-    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
-    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
-    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
-    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
-    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
-    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
-    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+    "GOST Type BU": "GOST_BU.TTF",
+    "ГОСТ тип А": "ГОСТ тип А.ttf",
+    "ГОСТ тип В": "ГОСТ тип В.ttf",
+    "GOST type A": "GOST.TTF",
+    "GOST type B": "GOST_0.TTF",
+}
+FONT_ITALIC_FILES = {
+    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
+    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
 }
 _FONT_METRIC_CACHE = {}
 
 
-def _font_metrics(family):
-    """Метрики TTF из assets/font (для проверки ширины текста в графах штампа)."""
-    if family in _FONT_METRIC_CACHE:
-        return _FONT_METRIC_CACHE[family]
-    fn = FONT_FILES.get(family)
+def _cap_ratio_from_font(f):
+    try:
+        cmap = f.getBestCmap() or {}
+        upm = f["head"].unitsPerEm
+        for cp in (0x41D, 0x48):
+            gn = cmap.get(cp)
+            if gn:
+                y = getattr(f["glyf"][gn], "yMax", 0) or 0
+                if 0.4 <= y / float(upm) <= 0.9:
+                    return y / float(upm)
+        cap = getattr(f.get("OS/2"), "sCapHeight", 0) or 0
+        if cap and 0.4 <= cap / float(upm) <= 0.9:
+            return cap / float(upm)
+    except Exception:
+        pass
+    return DEFAULT_CAP_RATIO
+
+
+def _font_filename(family, fstyle="0"):
+    if str(fstyle).strip() == "2" and family in FONT_ITALIC_FILES:
+        return FONT_ITALIC_FILES[family]
+    return FONT_FILES.get(family)
+
+
+def _font_metrics(family, fstyle="0"):
+    """Метрики TTF из assets/font (ширина текста и capHeight/em выбранного шрифта)."""
+    key = (family, "2" if (str(fstyle).strip() == "2" and family in FONT_ITALIC_FILES) else "0")
+    if key in _FONT_METRIC_CACHE:
+        return _FONT_METRIC_CACHE[key]
+    fn = _font_filename(family, key[1])
     data = None
     if fn:
         here = Path(__file__).resolve().parent
@@ -52,19 +78,25 @@ def _font_metrics(family):
                 try:
                     from fontTools.ttLib import TTFont
                     f = TTFont(str(p))
-                    data = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
+                    data = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm,
+                            _cap_ratio_from_font(f))
                 except Exception:
                     data = None
                 break
-    _FONT_METRIC_CACHE[family] = data
+    _FONT_METRIC_CACHE[key] = data
     return data
 
 
-def text_width_px(text, family, fs):
-    m = _font_metrics(family)
+def font_cap_ratio(family, fstyle="0"):
+    m = _font_metrics(family, fstyle)
+    return m[3] if m else DEFAULT_CAP_RATIO
+
+
+def text_width_px(text, family, fs, fstyle="0"):
+    m = _font_metrics(family, fstyle)
     if not m:
         return None
-    cmap, hmtx, upm = m
+    cmap, hmtx, upm, _cap = m
     adv = 0.0
     for ch in str(text):
         g = cmap.get(ord(ch))
@@ -76,8 +108,9 @@ def mm(px):
     return float(px) * 0.254
 
 
-def font_size_in_row(fs):
-    for a, h in zip(FONT_ROW_PX, FONT_ROW_MM):
+def font_size_in_row(fs, cap_ratio=DEFAULT_CAP_RATIO):
+    for h in FONT_ROW_MM:
+        a = h / (cap_ratio * 0.254)
         tol = 0.8 if a < 50 else 2.0
         if abs(fs - a) <= tol:
             return h, a
@@ -579,23 +612,34 @@ class Validator:
             if ff != self.font:
                 self.err("элемент %s: шрифт %r, должен быть %r (ГОСТ 2.304-81)"
                          % (c.get("id"), ff, self.font), code="font-family")
-            fstyle = str(st.get("fontStyle", "0")).strip()
-            if self.font == DEFAULT_FONT and fstyle not in ("0", ""):
-                if fstyle == "2" and self.allow_synthetic_italic:
-                    self.warn("элемент %s: fontStyle=2 — синтетический курсив для прямого "
-                              "OpenGOST type B, разрешён по явному согласию пользователя "
-                              "(--allow-synthetic-italic); лучше установить реальный наклонный TTF"
-                              % c.get("id"), cat="style", code="font-style")
+            fstyle = str(st.get("fontStyle", "0")).strip() or "0"
+            has_italic = self.font in FONT_ITALIC_FILES
+            if fstyle != "0":
+                if fstyle == "2" and has_italic:
+                    pass  # реальный наклонный TTF-файл семейства
+                elif fstyle == "2" and self.allow_synthetic_italic:
+                    self.warn("элемент %s: fontStyle=2 — синтетический курсив для прямого %r, "
+                              "разрешён по явному согласию пользователя (--allow-synthetic-italic); "
+                              "лучше установить реальный наклонный TTF" % (c.get("id"), self.font),
+                              cat="style", code="font-style")
+                elif has_italic:
+                    self.err("элемент %s: fontStyle=%s — для %r допустимы 0 (прямое) и 2 "
+                             "(наклонный файл %s); жирный/синтетика запрещены"
+                             % (c.get("id"), fstyle, self.font,
+                                FONT_ITALIC_FILES.get(self.font, "?")),
+                             cat="style", code="font-style")
                 else:
-                    self.err("элемент %s: fontStyle=%s — OpenGOST type B Regular прямой; "
-                             "допустим fontStyle=0, синтетический курсив/жирный не использовать"
-                             % (c.get("id"), fstyle), cat="style", code="font-style")
+                    self.err("элемент %s: fontStyle=%s — %r прямой (наклонного TTF в комплекте нет); "
+                             "допустим fontStyle=0; синтетический курсив fontStyle=2 — только по "
+                             "согласию (--allow-synthetic-italic), жирный запрещён"
+                             % (c.get("id"), fstyle, self.font), cat="style", code="font-style")
+            cap_ratio = font_cap_ratio(self.font, fstyle)
             try:
                 fs = float(st.get("fontSize", 12))
             except ValueError:
                 fs = 12.0
             if is_frame:
-                h_mm, _row_px = font_size_in_row(fs)
+                h_mm, _row_px = font_size_in_row(fs, cap_ratio)
                 if h_mm is None:
                     self.err("элемент рамки %s: кегль %s px не из ряда ГОСТ 2.304-81 "
                              "(1,8; 2,5; 3,5; 5; 7; 10; 14; 20; 28; 40 мм)"
@@ -609,7 +653,7 @@ class Validator:
                 if w and h:
                     clean = self.strip_html(value)
                     lines = [ln for ln in clean.splitlines()] or [clean]
-                    tw = text_width_px(max(lines, key=len), self.font, fs)
+                    tw = text_width_px(max(lines, key=len), self.font, fs, fstyle)
                     if tw is not None and tw > w + 1.0:
                         self.err("элемент рамки %s: текст «%s» шире графы (%.1f мм при ширине %.1f мм "
                                  "по метрикам %s)" % (c.get("id"), clean[:40], mm(tw), mm(w), self.font),
@@ -626,26 +670,33 @@ class Validator:
                         self.err("элемент рамки %s: %d строк текста не помещаются по высоте в графу "
                                  "%.1f мм" % (c.get("id"), len(lines), mm(h)), code="text-overflow")
             else:
-                h_mm, px_row = font_size_in_row(fs)
+                h_mm, px_row = font_size_in_row(fs, cap_ratio)
+                row_text = "/".join("%.0f" % (h / (cap_ratio * 0.254)) for h in FONT_ROW_MM)
+                row_18 = 1.8 / (cap_ratio * 0.254)
+                row_25 = 2.5 / (cap_ratio * 0.254)
                 if h_mm is None:
-                    if fs < 15.5:
+                    if fs < row_18:
                         self.err("элемент %s: кегль fontSize=%s px слишком мелок/не из стандартного "
-                                 "ряда ГОСТ 2.304-81 — допустимы 1,8 мм (≈12 px, тип Б), 2,5 мм (≈17 px), "
-                                 "3,5; 5; 7; 10; 14; 20; 28; 40 мм" % (c.get("id"), fs),
-                                 code="font-size")
+                                 "ряда ГОСТ 2.304-81 — допустимы 1,8 мм (≈%.0f px, тип Б), 2,5 мм "
+                                 "(≈%.0f px), 3,5; 5; 7; 10; 14; 20; 28; 40 мм для шрифта %r"
+                                 % (c.get("id"), fs, row_18, row_25, self.font), code="font-size")
                     else:
                         self.err("элемент %s: кегль %s px не из стандартного ряда ГОСТ 2.304-81 — "
                                  "допустимые размеры h: 1,8 (тип Б); 2,5; 3,5; 5; 7; 10; 14; 20; 28; 40 мм "
-                                 "(≈12/17/23/33/47/67/94/134/188/268 px)"
-                                 % (c.get("id"), fs), code="font-size")
+                                 "(для шрифта %r ≈%s px)"
+                                 % (c.get("id"), fs, self.font, row_text), code="font-size")
                 elif h_mm == 1.8:
-                    self.warn("элемент %s: кегль 1,8 мм (≈12 px) допустим по ГОСТ 2.304-81 только для "
-                              "шрифта типа Б; стиль скилла рекомендует 17–23 px (2,5–3,5 мм)"
-                              % c.get("id"), cat="style", code="font-size-style")
-                elif self.kind == "block" and abs(fs - 17.0) > 0.6 and abs(fs - 23.0) > 0.6:
-                    self.warn("элемент %s: кегль %s px допустим по ГОСТ 2.304-81, но стиль "
-                              "скилла для блок-схем рекомендует 17 px (2,5 мм) или 23 px (3,5 мм)"
-                              % (c.get("id"), fs), cat="style", code="font-size-style")
+                    self.warn("элемент %s: кегль 1,8 мм (≈%.0f px) допустим по ГОСТ 2.304-81 только для "
+                              "шрифта типа Б; стиль скилла рекомендует 2,5–3,5 мм"
+                              % (c.get("id"), row_18), cat="style", code="font-size-style")
+                elif self.kind == "block":
+                    r_small = 2.5 / (cap_ratio * 0.254)
+                    r_main = 3.5 / (cap_ratio * 0.254)
+                    if abs(fs - r_small) > 0.6 and abs(fs - r_main) > 0.6:
+                        self.warn("элемент %s: кегль %s px допустим по ГОСТ 2.304-81, но стиль "
+                                  "скилла для блок-схем рекомендует 2,5 мм (%.1f px) или 3,5 мм (%.1f px) "
+                                  "для шрифта %r" % (c.get("id"), fs, r_small, r_main, self.font),
+                                  cat="style", code="font-size-style")
             # эмодзи/пиктограммы
             for ch in str(value):
                 o = ord(ch)
@@ -1721,8 +1772,9 @@ def main():
     p.add_argument("--font", default=DEFAULT_FONT, help="допустимое семейство шрифта")
     p.add_argument("--allow-multiple-ends", action="store_true", help="разрешить несколько «Конец»")
     p.add_argument("--allow-synthetic-italic", action="store_true",
-                   help="разрешить синтетический fontStyle=2 для прямого OpenGOST type B "
-                        "(предупреждение вместо ошибки) — только по явному согласию пользователя")
+                   help="разрешить синтетический fontStyle=2 для шрифтов без наклонного TTF "
+                        "(GOST Type BU, GOST type A/B; предупреждение вместо ошибки) — только по "
+                        "явному согласию пользователя")
     p.add_argument("--json", action="store_true", help="вывод в JSON (компактно для агента)")
     p.add_argument("--brief", action="store_true", help="краткий вывод: только ошибки/предупреждения и итог")
     p.add_argument("--gost-edition", choices=["auto", "2006", "2023"], default="auto",

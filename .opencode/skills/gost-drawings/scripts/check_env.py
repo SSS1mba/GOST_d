@@ -20,13 +20,14 @@ FONT_DIR = HERE.parent / "assets" / "font"
 
 # файл в assets/font -> (семейство, тип, начертание, обязателен ли в ОС)
 FONT_SPECS = {
-    "OpenGOSTtypeB-Regular.ttf": ("OpenGOST type B", "Б", "прямое", True),
-    "OpenGOSTtypeA-Regular.ttf": ("OpenGOST type A", "А", "прямое", False),
-    "GOST2.304-81TypeA-Regular.ttf": ("GOST 2.304-81", "А", "прямое", False),
-    "GOST2.304-81TypeA-Slanted.ttf": ("GOST 2.304-81", "А", "наклонное", False),
-    "GOST2.304-81TypeB-Slanted.ttf": ("GOST 2.304-81 Type B Slanted", "Б", "наклонное (производное)", False),
-    "GOST2304TypeASlanted-Regular.ttf": ("GOST2304TypeASlanted", "А", "наклонное (алиас без пробелов)", False),
-    "GOST2304TypeBSlanted-Regular.ttf": ("GOST2304TypeBSlanted", "Б", "наклонное (производное, алиас)", False),
+    "GOST_BU.TTF": ("GOST Type BU", "Б", "прямое", True),
+    "ГОСТ тип А.ttf": ("ГОСТ тип А", "А", "прямое", False),
+    "ГОСТ тип А наклонный.ttf": ("ГОСТ тип А", "А", "наклонное", False),
+    "ГОСТ тип В.ttf": ("ГОСТ тип В", "Б", "прямое (фиксированная ширина знака)", False),
+    "ГОСТ тип В наклонный.ttf": ("ГОСТ тип В", "Б", "наклонное (фиксированная ширина знака)", False),
+    "GOST.TTF": ("GOST type A", "А", "прямое", False),
+    "GOST_0.TTF": ("GOST type B", "Б", "прямое", False),
+    "GOST_AU.TTF": ("GOST Type AU", "А", "прямое (не рекомендуется: fsType=2)", False),
 }
 
 
@@ -69,11 +70,26 @@ def font_slant_deg(path):
 
 
 def font_names(path):
+    """Имена семейства/начертания/полного имени из Windows Unicode-записей TTF."""
     try:
         from fontTools.ttLib import TTFont
         f = TTFont(str(path))
-        return (f["name"].getDebugName(1) or "", f["name"].getDebugName(2) or "",
-                f["name"].getDebugName(4) or "")
+
+        def best(nid):
+            fallback = ""
+            for rec in f["name"].names:
+                if rec.nameID != nid:
+                    continue
+                try:
+                    txt = rec.toUnicode()
+                except Exception:
+                    continue
+                if rec.platformID == 3 and rec.langID == 0x0409:
+                    return txt
+                if not fallback and rec.platformID in (0, 3):
+                    fallback = txt
+            return fallback
+        return (best(1), best(2), best(4))
     except Exception:
         return ("", "", "")
 
@@ -144,15 +160,14 @@ def main():
                         print("     ВНИМАНИЕ: ожидалось семейство %r, в TTF %r" % (family, fam))
 
     # ---- установленные в системе шрифты ----
-    default_file = "OpenGOSTtypeB-Regular.ttf"
+    default_file = "GOST_BU.TTF"
     default_installed = any(p.exists() for p in system_font_candidates(default_file))
-    ok &= check("Шрифт OpenGOST type B установлен в ОС", default_installed,
+    ok &= check("Шрифт GOST Type BU (по умолчанию) установлен в ОС", default_installed,
                 default_file, required=True,
                 fail_detail="запустите: python -B scripts/install_fonts.py (или установите "
-                            "assets/font/OpenGOSTtypeB-Regular.ttf вручную)")
+                            "assets/font/GOST_BU.TTF вручную)")
     # наклонные шрифты в системе: проверяем именно геометрию установленного файла
-    for fn in ("GOST2.304-81TypeA-Slanted.ttf", "GOST2.304-81TypeB-Slanted.ttf",
-               "GOST2304TypeASlanted-Regular.ttf", "GOST2304TypeBSlanted-Regular.ttf"):
+    for fn in ("ГОСТ тип А наклонный.ttf", "ГОСТ тип В наклонный.ttf"):
         found = [p for p in system_font_candidates(fn) if p.exists()]
         if not found:
             print("[INFO] Наклонный шрифт %s в ОС не установлен — при выборе наклонного начертания "

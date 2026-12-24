@@ -15,8 +15,6 @@
   "columns": 2,
   "gap_x": 48,
   "gap_y": 36,
-  "caption_font_px": 17,
-  "note_font_px": 17,
   "items": [
     {
       "image": "screens/login.png",

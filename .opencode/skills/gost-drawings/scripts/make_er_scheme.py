@@ -45,22 +45,24 @@ except Exception:  # pragma: no cover
 
 HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent
-FONT = "OpenGOST type B"
-FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
+FONT = "GOST Type BU"
+FONT_STYLE = 0
+FONT_FILE = "GOST_BU.TTF"
 FONT_FILES = {
-    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
-    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
-    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
-    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
-    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
-    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
-    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+    "GOST Type BU": "GOST_BU.TTF",
+    "ГОСТ тип А": "ГОСТ тип А.ttf",
+    "ГОСТ тип В": "ГОСТ тип В.ttf",
+    "GOST type A": "GOST.TTF",
+    "GOST type B": "GOST_0.TTF",
 }
-OWN_FONT = SKILL_DIR / "assets" / "font" / FONT_FILE
-ENGINEERING_FONT = SKILL_DIR.parent / "engineering-frame" / "assets" / "font" / FONT_FILE
+FONT_ITALIC = {
+    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
+    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
+}
+DEFAULT_CAP_RATIO = 1002.0 / 1460.0
 
-FS_HEAD = 23
-FS_FIELD = 17
+FS_HEAD = 20
+FS_FIELD = 14
 STROKE = 1.5
 STROKE_COLOR = "#303030"
 TEXT_COLOR = "#202020"
@@ -76,21 +78,64 @@ ER_ARROW = {"1": "ERmandOne", "0..1": "ERzeroToOne", "1..N": "ERoneToMany", "0..
 _FONT_CACHE = None
 
 
+def _font_filename():
+    if FONT_STYLE == 2 and FONT in FONT_ITALIC:
+        return FONT_ITALIC[FONT]
+    return FONT_FILES.get(FONT, FONT_FILE)
+
+
+def _font_path():
+    fn = _font_filename()
+    for base in (SKILL_DIR, SKILL_DIR.parent / "engineering-frame", SKILL_DIR.parent / "gost-check"):
+        p = base / "assets" / "font" / fn
+        if p.exists():
+            return p
+    return None
+
+
+def _cap_ratio(f):
+    try:
+        cmap = f.getBestCmap() or {}
+        upm = f["head"].unitsPerEm
+        for cp in (0x41D, 0x48):
+            gn = cmap.get(cp)
+            if gn:
+                y = getattr(f["glyf"][gn], "yMax", 0) or 0
+                if 0.4 <= y / float(upm) <= 0.9:
+                    return y / float(upm)
+    except Exception:
+        pass
+    return DEFAULT_CAP_RATIO
+
+
 def _font_metrics():
     global _FONT_CACHE
     if _FONT_CACHE is None:
         _FONT_CACHE = {}
-        chosen = SKILL_DIR / "assets" / "font" / FONT_FILES.get(FONT, FONT_FILE)
-        for p in (chosen, OWN_FONT, ENGINEERING_FONT):
-            if TTFont and p.exists():
-                try:
-                    f = TTFont(str(p))
-                    _FONT_CACHE = {"cmap": f.getBestCmap(), "hmtx": f["hmtx"],
-                                   "upm": f["head"].unitsPerEm}
-                    break
-                except Exception:
-                    pass
+        if TTFont:
+            for p in (_font_path(),):
+                if p and p.exists():
+                    try:
+                        f = TTFont(str(p))
+                        _FONT_CACHE = {"cmap": f.getBestCmap(), "hmtx": f["hmtx"],
+                                       "upm": f["head"].unitsPerEm, "cap_ratio": _cap_ratio(f)}
+                        break
+                    except Exception:
+                        pass
     return _FONT_CACHE
+
+
+def row_px(h_mm):
+    m = _font_metrics()
+    ratio = m.get("cap_ratio", DEFAULT_CAP_RATIO) if m else DEFAULT_CAP_RATIO
+    return h_mm / (ratio * 0.254)
+
+
+def _refresh_font_globals():
+    global FS_HEAD, FS_FIELD, _FONT_CACHE
+    _FONT_CACHE = None
+    FS_HEAD = int(round(row_px(3.5)))
+    FS_FIELD = int(round(row_px(2.5)))
 
 
 def text_width(text, fs):
@@ -356,7 +401,8 @@ def build_drawio(spec, out_path):
         if orientation not in ("portrait", "landscape"):
             raise SpecError("orientation=%r недопустима (portrait|landscape)" % orientation)
         mbs.FONT = FONT
-        mbs._FONT_CACHE = None
+        mbs.FONT_STYLE = FONT_STYLE
+        mbs._refresh_font_globals()
         try:
             frame_cells, w_mm, h_mm, title_h = mbs.build_frame_layer(
                 frame_spec, fmt, orientation)
@@ -425,8 +471,8 @@ def build_drawio(spec, out_path):
     for c in frame_cells:
         root.append(c)
 
-    base_style = ("fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
-                  % (FONT, FS_HEAD, TEXT_COLOR))
+    base_style = ("fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
+                  % (FONT, FS_HEAD, FONT_STYLE, TEXT_COLOR))
     for i, name in enumerate(order):
         e = entities[name]
         eid = "ent-%d" % i
@@ -444,8 +490,8 @@ def build_drawio(spec, out_path):
         for fi, line in enumerate(e["lines"]):
             fstyle = ("text;html=0;align=left;verticalAlign=middle;spacingLeft=8;"
                       "resizable=0;movable=0;strokeColor=none;fillColor=none;"
-                      "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
-                      % (FONT, FS_FIELD, TEXT_COLOR))
+                      "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
+                      % (FONT, FS_FIELD, FONT_STYLE, TEXT_COLOR))
             fc = ET.Element("mxCell", {"id": "%s-f%d" % (eid, fi), "parent": eid, "vertex": "1",
                                        "value": line, "style": fstyle})
             ET.SubElement(fc, "mxGeometry", {"x": "0", "y": "%.2f" % (HEAD_H + fi * ROW_H),
@@ -476,9 +522,9 @@ def build_drawio(spec, out_path):
                      "strokeColor=%s;strokeWidth=%s;startArrow=%s;endArrow=%s;"
                      "startSize=12;endSize=12;dashed=0;exitPerimeter=1;entryPerimeter=1;"
                      "exitX=%.1f;exitY=%.1f;entryX=%.1f;entryY=%.1f;"
-                     "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
+                     "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
                      % (STROKE_COLOR, STROKE, ER_ARROW[r["from_card"]], ER_ARROW[r["to_card"]],
-                        exitX, exitY, entryX, entryY, FONT, FS_FIELD, TEXT_COLOR))
+                        exitX, exitY, entryX, entryY, FONT, FS_FIELD, FONT_STYLE, TEXT_COLOR))
             attrs["style"] = style
             cell = ET.Element("mxCell", attrs)
             ET.SubElement(cell, "mxGeometry", {"relative": "1", "as": "geometry"})
@@ -489,9 +535,9 @@ def build_drawio(spec, out_path):
                      "strokeColor=%s;strokeWidth=%s;startArrow=none;endArrow=none;"
                      "dashed=0;exitPerimeter=1;entryPerimeter=1;"
                      "exitX=%.1f;exitY=%.1f;entryX=%.1f;entryY=%.1f;"
-                     "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;labelBackgroundColor=#FFFFFF;"
+                     "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;labelBackgroundColor=#FFFFFF;"
                      % (STROKE_COLOR, STROKE, exitX, exitY, entryX, entryY,
-                        FONT, FS_FIELD, TEXT_COLOR))
+                        FONT, FS_FIELD, FONT_STYLE, TEXT_COLOR))
             attrs["style"] = style
             attrs["value"] = label
             cell = ET.Element("mxCell", attrs)
@@ -506,8 +552,8 @@ def build_drawio(spec, out_path):
     if legend_data:
         lstyle = ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=left;verticalAlign=top;"
                   "fillColor=%s;strokeColor=%s;strokeWidth=%s;spacingLeft=8;spacingTop=6;"
-                  "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
-                  % (BODY_FILL, STROKE_COLOR, STROKE, FONT, FS_FIELD, TEXT_COLOR))
+                  "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
+                  % (BODY_FILL, STROKE_COLOR, STROKE, FONT, FS_FIELD, FONT_STYLE, TEXT_COLOR))
         c = ET.Element("mxCell", {"id": "legend", "parent": "content-layer", "vertex": "1",
                                   "value": legend_data["text"], "style": lstyle})
         ET.SubElement(c, "mxGeometry", {"x": "%.2f" % legend_data["x"], "y": "%.2f" % legend_data["y"],
@@ -541,19 +587,24 @@ def auto_validate(path, standalone=False):
 
 
 def main():
-    global FONT, _FONT_CACHE
+    global FONT, FONT_STYLE, _FONT_CACHE
     p = argparse.ArgumentParser(description="Генератор ER-схем БД по ГОСТ-графике (Crow's Foot / IDEF1X-подписи)")
     p.add_argument("--spec", required=True, help="JSON-описание ER-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию OpenGOST type B)")
+                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+    p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
+                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
     args = p.parse_args()
     if args.font_family:
         if args.font_family not in FONT_FILES:
-            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по OpenGOST type B; "
+            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по GOST Type BU; "
                   "список семейств см. assets/font/README.md" % args.font_family)
         FONT = args.font_family
-        _FONT_CACHE = None
+        FONT_STYLE = args.font_style
+    elif args.font_style:
+        FONT_STYLE = args.font_style
+    _refresh_font_globals()
     try:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
         out, ne, nr, notation, pw, ph = build_drawio(spec, args.output)

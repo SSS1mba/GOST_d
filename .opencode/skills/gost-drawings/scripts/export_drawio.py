@@ -23,14 +23,17 @@ sys.dont_write_bytecode = True
 
 from drawio_common import load_pages, page_size, parse_style, safe_filename_part
 
+DEFAULT_FONT = "GOST Type BU"
 FONT_FILES = {
-    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
-    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
-    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
-    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
-    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
-    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
-    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+    "GOST Type BU": "GOST_BU.TTF",
+    "ГОСТ тип А": "ГОСТ тип А.ttf",
+    "ГОСТ тип В": "ГОСТ тип В.ttf",
+    "GOST type A": "GOST.TTF",
+    "GOST type B": "GOST_0.TTF",
+}
+FONT_ITALIC_FILES = {
+    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
+    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
 }
 
 
@@ -67,15 +70,16 @@ def _system_font_paths(filename):
         home / ".fonts" / filename,
         Path("/usr/share/fonts/truetype/opengost") / filename,
         Path("/usr/share/fonts/truetype/gost") / filename,
+        Path("/usr/share/fonts/truetype/gost") / filename,
     ]
 
 
-def font_installed(filename="OpenGOSTtypeB-Regular.ttf"):
+def font_installed(filename="GOST_BU.TTF"):
     return any(p.exists() for p in _system_font_paths(filename))
 
 
-def expected_families(path):
-    """Семейства шрифтов, реально использованные в .drawio (по частоте)."""
+def expected_font_specs(path):
+    """Пары (семейство, fontStyle) шрифтов, реально использованные в .drawio."""
     try:
         pages = load_pages(path)
     except Exception:
@@ -85,10 +89,33 @@ def expected_families(path):
         for c in page["model"].iter("mxCell"):
             if not (c.get("value") or "").strip():
                 continue
-            ff = parse_style(c.get("style") or "").get("fontFamily")
+            st = parse_style(c.get("style") or "")
+            ff = st.get("fontFamily")
             if ff:
-                counts[ff] = counts.get(ff, 0) + 1
+                fstyle = str(st.get("fontStyle", "0") or "0").strip()
+                key = (ff, "2" if fstyle == "2" else "0")
+                counts[key] = counts.get(key, 0) + 1
     return sorted(counts, key=counts.get, reverse=True)
+
+
+def expected_families(path):
+    seen = []
+    for fam, _style in expected_font_specs(path):
+        if fam not in seen:
+            seen.append(fam)
+    return seen
+
+
+def expected_font_files(path):
+    """Имена TTF, которые должны быть установлены для шрифтов из .drawio."""
+    files = []
+    for fam, style in expected_font_specs(path):
+        if fam in FONT_FILES:
+            fn = FONT_ITALIC_FILES.get(fam) if style == "2" else None
+            fn = fn or FONT_FILES.get(fam)
+            if fn and fn not in files:
+                files.append(fn)
+    return files
 
 
 def _font_tokens(families, extra=()):
@@ -103,12 +130,31 @@ def _font_tokens(families, extra=()):
     return {t for t in toks if len(t) >= 4}
 
 
-def check_installed_fonts(families):
+def _pdf_font_text(fonts):
+    """Нормализованные имена шрифтов PDF (чинит UTF-8-в-latin1 в именах кириллических шрифтов)."""
+    parts = []
+    for f in fonts:
+        for item in f:
+            s = str(item)
+            try:
+                s = s.encode("latin-1").decode("utf-8")
+            except Exception:
+                pass
+            parts.append(s)
+    return re.sub(r"[^0-9a-zа-яё]+", "", " ".join(parts).lower())
+
+
+def check_installed_fonts(path_or_files):
+    if isinstance(path_or_files, (str, Path)):
+        files = expected_font_files(path_or_files)
+    else:
+        files = list(path_or_files)
     missing = []
-    for fam in families:
-        fn = FONT_FILES.get(fam)
-        if fn and not font_installed(fn):
-            missing.append("%s (%s)" % (fam, fn))
+    for fn in files:
+        if not font_installed(fn):
+            fams = [fam for fam, f in FONT_FILES.items() if f == fn] + \
+                   [fam for fam, f in FONT_ITALIC_FILES.items() if f == fn]
+            missing.append("%s (%s)" % ("/".join(sorted(set(fams))) or fn, fn))
     return missing
 
 
@@ -134,7 +180,7 @@ def export_one(src, exe, outdir, args):
               % (src.name, len(pages)), file=sys.stderr)
     families = expected_families(src)
     if not args.allow_missing_font:
-        missing = check_installed_fonts(families)
+        missing = check_installed_fonts(src)
         if missing:
             print("ОШИБКА: в ОС не установлены шрифты, использованные в файле: %s — установите их: "
                   "python -B install_fonts.py --font \"<семейство>\" (или --all) или используйте "
@@ -190,13 +236,13 @@ def export_one(src, exe, outdir, args):
             page = doc[0]
             if not args.allow_missing_font:
                 fonts = page.get_fonts()
-                fonts_text = re.sub(r"[^0-9a-zа-яё]+", "", " ".join(str(f) for f in fonts).lower())
-                tokens = _font_tokens(families or ["OpenGOST type B"], getattr(args, "font_name", []))
+                fonts_text = _pdf_font_text(fonts)
+                tokens = _font_tokens(families or [DEFAULT_FONT], getattr(args, "font_name", []))
                 if fonts and not any(t in fonts_text for t in tokens):
                     found = ", ".join(sorted({str(f[3]) for f in fonts if len(f) > 3}))
                     print("ОШИБКА: в PDF не найден ожидаемый шрифт (%s; найдены: %s) — установите "
                           "нужный TTF из assets/font, укажите --font-name или --allow-missing-font"
-                          % (", ".join(sorted(families)) or "OpenGOST type B", found), file=sys.stderr)
+                          % (", ".join(sorted(families)) or DEFAULT_FONT, found), file=sys.stderr)
                     doc.close()
                     return False
             if not args.no_png:
@@ -242,21 +288,24 @@ def export_one(src, exe, outdir, args):
     return ok
 
 
-def copy_font(outdir):
+def copy_font(outdir, filenames=None):
+    """Скопировать в outdir/font только фактически использованные TTF и README (не весь комплект)."""
     candidates = [
         Path(__file__).resolve().parent.parent / "assets" / "font",
         Path(__file__).resolve().parent.parent.parent / "engineering-frame" / "assets" / "font",
         Path(__file__).resolve().parent.parent.parent / "gost-check" / "assets" / "font",
     ]
+    need = [fn for fn in (filenames or [FONT_FILES[DEFAULT_FONT]]) if fn]
     for d in candidates:
-        if (d / "OpenGOSTtypeB-Regular.ttf").exists():
+        if any((d / fn).exists() for fn in need) or (d / "README.md").exists():
             fout = outdir / "font"
             if fout.exists() and any(fout.iterdir()):
                 return
             fout.mkdir(parents=True, exist_ok=True)
-            for f in sorted(d.iterdir()):
-                if f.is_file():
-                    shutil.copyfile(f, fout / f.name)
+            for fn in need + ["README.md"]:
+                src = d / fn
+                if src.exists():
+                    shutil.copyfile(src, fout / fn)
             print("FONT:", fout)
             return
 
@@ -305,18 +354,22 @@ def main():
             print("ОШИБКА: в папке нет *.drawio:", src, file=sys.stderr)
             sys.exit(1)
         failed = 0
+        used = []
         for f in files:
             if not export_one(f, exe, outdir, args):
                 failed += 1
+            for fn in expected_font_files(f):
+                if fn not in used:
+                    used.append(fn)
         if not args.no_font and not args.preview_only:
-            copy_font(outdir)
+            copy_font(outdir, used)
         if failed:
             sys.exit(1)
         return
     if not export_one(src, exe, outdir, args):
         sys.exit(1)
     if not args.no_font and not args.preview_only:
-        copy_font(outdir)
+        copy_font(outdir, expected_font_files(src))
 
 
 if __name__ == "__main__":

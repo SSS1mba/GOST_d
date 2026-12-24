@@ -3,7 +3,7 @@
 
 Вход — JSON-описание (nodes, edges, опционально frame/format/orientation).
 Выход — .drawio со слоями «Рамка» (если задана рамка через engineering-frame)
-и «Содержимое». Стиль: монохром, OpenGOST type B, стандартные символы,
+и «Содержимое». Стиль: монохром, GOST Type BU (или выбранный шрифт), стандартные символы,
 ортогональные линии 0,38 мм, один «Конец» (если не разрешено иное).
 
 Пример:
@@ -25,19 +25,21 @@ except Exception:  # pragma: no cover
 sys.dont_write_bytecode = True
 
 K = 100.0 / 25.4          # drawio px (1/100 дюйма) в 1 мм
-FONT = "OpenGOST type B"
-FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
+FONT = "GOST Type BU"
+FONT_STYLE = 0
+FONT_FILE = "GOST_BU.TTF"
 FONT_FILES = {
-    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
-    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
-    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
-    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
-    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
-    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
-    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+    "GOST Type BU": "GOST_BU.TTF",
+    "ГОСТ тип А": "ГОСТ тип А.ttf",
+    "ГОСТ тип В": "ГОСТ тип В.ttf",
+    "GOST type A": "GOST.TTF",
+    "GOST type B": "GOST_0.TTF",
 }
-FS_MAIN = 23              # OpenGOST type B: capHeight/em=0.588; 23 px → h≈3.4 мм (~3,5 мм)
-FS_SMALL = 17             # 17 px → h≈2,54 мм (~2,5 мм)
+FONT_ITALIC = {
+    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
+    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
+}
+DEFAULT_CAP_RATIO = 1002.0 / 1460.0
 STROKE = 1.5              # px ≈ 0.38 мм (ГОСТ 2.701-2008: 0.2–1.0 мм, рек. 0.3–0.4)
 FILL = "#F2F2F2"
 WHITE = "#FFFFFF"
@@ -54,25 +56,73 @@ ENGINEERING_FONT = SKILL_DIR.parent / "engineering-frame" / "assets" / "font" / 
 _FONT_CACHE = None
 
 
+def _font_filename():
+    if FONT_STYLE == 2 and FONT in FONT_ITALIC:
+        return FONT_ITALIC[FONT]
+    return FONT_FILES.get(FONT, FONT_FILE)
+
+
+def _font_path():
+    fn = _font_filename()
+    for base in (SKILL_DIR, SKILL_DIR.parent / "engineering-frame", SKILL_DIR.parent / "gost-check"):
+        p = base / "assets" / "font" / fn
+        if p.exists():
+            return p
+    return None
+
+
+def _cap_ratio(f):
+    try:
+        cmap = f.getBestCmap() or {}
+        upm = f["head"].unitsPerEm
+        for cp in (0x41D, 0x48):
+            gn = cmap.get(cp)
+            if gn:
+                y = getattr(f["glyf"][gn], "yMax", 0) or 0
+                if 0.4 <= y / float(upm) <= 0.9:
+                    return y / float(upm)
+    except Exception:
+        pass
+    return DEFAULT_CAP_RATIO
+
+
 def _font_metrics():
     global _FONT_CACHE
     if _FONT_CACHE is None:
         _FONT_CACHE = {}
-        chosen = SKILL_DIR / "assets" / "font" / FONT_FILES.get(FONT, FONT_FILE)
-        for p in (chosen, OWN_FONT, ENGINEERING_FONT):
-            if TTFont and p.exists():
-                try:
-                    f = TTFont(str(p))
-                    _FONT_CACHE = {"cmap": f.getBestCmap(), "hmtx": f["hmtx"],
-                                   "upm": f["head"].unitsPerEm}
-                    break
-                except Exception:
-                    pass
+        if TTFont:
+            for p in (_font_path(), OWN_FONT, ENGINEERING_FONT):
+                if p and p.exists():
+                    try:
+                        f = TTFont(str(p))
+                        _FONT_CACHE = {"cmap": f.getBestCmap(), "hmtx": f["hmtx"],
+                                       "upm": f["head"].unitsPerEm, "cap_ratio": _cap_ratio(f)}
+                        break
+                    except Exception:
+                        pass
     return _FONT_CACHE
 
 
+def row_px(h_mm):
+    """Размер шрифта в px для высоты прописных h (мм) по capHeight/em выбранного TTF."""
+    m = _font_metrics()
+    ratio = m.get("cap_ratio", DEFAULT_CAP_RATIO) if m else DEFAULT_CAP_RATIO
+    return h_mm / (ratio * 0.254)
+
+
+FS_MAIN = 20              # 3,5 мм: пересчитывается под выбранный шрифт в _refresh_font_globals()
+FS_SMALL = 14             # 2,5 мм
+
+
+def _refresh_font_globals():
+    global FS_MAIN, FS_SMALL, _FONT_CACHE
+    _FONT_CACHE = None
+    FS_MAIN = int(round(row_px(3.5)))
+    FS_SMALL = int(round(row_px(2.5)))
+
+
 def text_width(text, fs):
-    """Ширина строки в drawio px по метрикам OpenGOST (или оценка, если fonttools нет)."""
+    """Ширина строки в drawio px по метрикам выбранного шрифта (или оценка, если fonttools нет)."""
     m = _font_metrics()
     if m:
         adv = 0.0
@@ -120,10 +170,12 @@ class SpecError(Exception):
     pass
 
 
-def node_style(kind, font_px=FS_MAIN):
-    base = ("html=0;whiteSpace=wrap;fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
+def node_style(kind, font_px=None):
+    if font_px is None:
+        font_px = FS_MAIN
+    base = ("html=0;whiteSpace=wrap;fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
             "align=center;verticalAlign=middle;strokeWidth=%s;strokeColor=%s;"
-            % (FONT, font_px, TEXT_COLOR, STROKE, STROKE_COLOR))
+            % (FONT, font_px, FONT_STYLE, TEXT_COLOR, STROKE, STROKE_COLOR))
     if kind == "terminator":
         return "shape=rectangle;rounded=1;arcSize=50;fillColor=%s;" % WHITE + base
     if kind == "process":
@@ -238,7 +290,7 @@ def validate_spec(spec):
         else:
             w, h = float(dw), float(dh)
             if typ != "connector":
-                # авто-размер по тексту (метрики OpenGOST), если w/h не заданы вручную
+                # авто-размер по тексту (метрики выбранного шрифта), если w/h не заданы вручную
                 max_word = max((text_width(word, FS_MAIN) for word in str(text).split()), default=0.0)
                 if max_word > w - 24:
                     w = min(440.0, math.ceil(max_word + 28))
@@ -469,9 +521,7 @@ def build_frame_layer(frame_spec, fmt, orientation):
     org = frame_spec.get("org", [])
     if isinstance(org, str):
         org = [org]
-    font_file = frame_spec.get("font_file") or (
-        str(OWN_FONT) if OWN_FONT.exists() else
-        (str(ENGINEERING_FONT) if ENGINEERING_FONT.exists() else ""))
+    font_file = frame_spec.get("font_file") or str(_font_path() or "")
     args = argparse.Namespace(
         format=fmt, orientation=orientation, gost=str(frame_spec.get("gost", "ГОСТ Р 2.104-2023")), form=form,
         designation=str(frame_spec.get("designation", "")),
@@ -493,13 +543,15 @@ def build_frame_layer(frame_spec, fmt, orientation):
         font_file=font_file,
         allow_empty_fields=bool(frame_spec.get("allow_empty_fields", False)),
         frame_style=str(frame_spec.get("frame_style", frame_spec.get("style", "full"))),
-        font_style=int(frame_spec.get("font_style", 0)),
+        font_style=int(frame_spec.get("font_style", FONT_STYLE)),
     )
     fb, w_mm, h_mm = mf.build_frame(args)
     return fb.cells, w_mm, h_mm, (55.0 if form == "1" else 15.0)
 
 
-def make_legend(spec, fs=FS_SMALL):
+def make_legend(spec, fs=None):
+    if fs is None:
+        fs = FS_SMALL
     legend = spec.get("legend")
     if not legend:
         return None
@@ -667,8 +719,8 @@ def build_drawio(spec, out_path):
         style = ("noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=%s;strokeWidth=%s;"
                  "startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;"
                  "dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=%s;exitY=%s;entryX=%s;entryY=%s;"
-                 "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;labelBackgroundColor=#FFFFFF;"
-                 % (EDGE_COLOR, STROKE, sp[2], sp[3], tp[2], tp[3], FONT, FS_SMALL, TEXT_COLOR))
+                 "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;labelBackgroundColor=#FFFFFF;"
+                 % (EDGE_COLOR, STROKE, sp[2], sp[3], tp[2], tp[3], FONT, FS_SMALL, FONT_STYLE, TEXT_COLOR))
         attrs = {"id": eid, "parent": "content-layer", "edge": "1",
                  "source": "node-" + str(e["from"]), "target": "node-" + str(e["to"]),
                  "style": style}
@@ -695,8 +747,8 @@ def build_drawio(spec, out_path):
         lx, ly, lw, lh = legend_rect
         lstyle = ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=left;verticalAlign=top;"
                   "fillColor=%s;strokeColor=%s;strokeWidth=%s;spacingLeft=8;spacingTop=6;"
-                  "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
-                  % (WHITE, STROKE_COLOR, STROKE, FONT, FS_SMALL, TEXT_COLOR))
+                  "fontFamily=%s;fontSize=%d;fontStyle=%d;fontColor=%s;"
+                  % (WHITE, STROKE_COLOR, STROKE, FONT, FS_SMALL, FONT_STYLE, TEXT_COLOR))
         c = ET.Element("mxCell", {"id": "legend", "parent": "content-layer", "vertex": "1",
                                   "value": legend["text"], "style": lstyle})
         ET.SubElement(c, "mxGeometry", {"x": "%.2f" % lx, "y": "%.2f" % ly,
@@ -731,19 +783,24 @@ def auto_validate(path, kind, standalone=False):
 
 
 def main():
-    global FONT, _FONT_CACHE
+    global FONT, FONT_STYLE, _FONT_CACHE
     p = argparse.ArgumentParser(description="Генератор блок-схем по ГОСТ 19.701-90 в Draw.io")
     p.add_argument("--spec", required=True, help="JSON-описание блок-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию OpenGOST type B)")
+                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+    p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
+                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
     args = p.parse_args()
     if args.font_family:
         if args.font_family not in FONT_FILES:
-            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по OpenGOST type B; "
+            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по GOST Type BU; "
                   "список семейств см. assets/font/README.md" % args.font_family)
         FONT = args.font_family
-        _FONT_CACHE = None
+        FONT_STYLE = args.font_style
+    elif args.font_style:
+        FONT_STYLE = args.font_style
+    _refresh_font_globals()
     try:
         spec = load_json(args.spec)
         out, nn, ne, pw, ph, framed = build_drawio(spec, args.output)

@@ -8,9 +8,9 @@ HKCU; Linux — ~/.local/share/fonts/gost + fc-cache; macOS — ~/Library/Fonts.
 
 Запуск:
   python -B install_fonts.py --check                 # что установлено (код 0/1)
-  python -B install_fonts.py                         # установить OpenGOST type B
-  python -B install_fonts.py --font "GOST 2.304-81"  # конкретное семейство
-  python -B install_fonts.py --all                   # весь комплект
+  python -B install_fonts.py                         # установить GOST Type BU
+  python -B install_fonts.py --font "ГОСТ тип А"     # конкретное семейство (оба начертания)
+  python -B install_fonts.py --all                   # весь поддерживаемый комплект
   python -B install_fonts.py --all --dry-run         # только показать план
 """
 import argparse
@@ -22,16 +22,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FONT_DIR = HERE.parent / "assets" / "font"
-DEFAULT_FAMILY = "OpenGOST type B"
+DEFAULT_FAMILY = "GOST Type BU"
 
-# семейство draw.io -> файлы TTF (для семейства GOST 2.304-81 ставятся оба начертания)
+# семейство draw.io -> файлы TTF (для ГОСТ тип А/В ставятся оба начертания — прямое и наклонное)
 FAMILIES = {
-    "OpenGOST type B": ["OpenGOSTtypeB-Regular.ttf"],
-    "OpenGOST type A": ["OpenGOSTtypeA-Regular.ttf"],
-    "GOST 2.304-81": ["GOST2.304-81TypeA-Regular.ttf", "GOST2.304-81TypeA-Slanted.ttf"],
-    "GOST 2.304-81 Type B Slanted": ["GOST2.304-81TypeB-Slanted.ttf"],
-    "GOST2304TypeASlanted": ["GOST2304TypeASlanted-Regular.ttf"],
-    "GOST2304TypeBSlanted": ["GOST2304TypeBSlanted-Regular.ttf"],
+    "GOST Type BU": ["GOST_BU.TTF"],
+    "ГОСТ тип А": ["ГОСТ тип А.ttf", "ГОСТ тип А наклонный.ttf"],
+    "ГОСТ тип В": ["ГОСТ тип В.ttf", "ГОСТ тип В наклонный.ttf"],
+    "GOST type A": ["GOST.TTF"],
+    "GOST type B": ["GOST_0.TTF"],
 }
 
 
@@ -55,6 +54,7 @@ def installed_paths(filename):
         Path("/usr/local/share/fonts/gost") / filename,
         Path("/usr/share/fonts/truetype/gost") / filename,
         Path("/usr/share/fonts/truetype/opengost") / filename,
+        Path("/usr/share/fonts/truetype/gost") / filename,
     ]
     out = []
     for p in cands:
@@ -64,11 +64,26 @@ def installed_paths(filename):
 
 
 def font_display_name(path):
-    """Полное имя шрифта из TTF (для имени значения в реестре Windows)."""
+    """Полное имя шрифта из Windows Unicode-записи TTF (для реестра Windows)."""
     try:
         from fontTools.ttLib import TTFont
         f = TTFont(str(path))
-        return f["name"].getDebugName(4) or f["name"].getDebugName(1) or path.stem
+        fallback = ""
+        for nid in (4, 1):
+            for rec in f["name"].names:
+                if rec.nameID != nid:
+                    continue
+                try:
+                    txt = rec.toUnicode()
+                except Exception:
+                    continue
+                if rec.platformID == 3 and rec.langID == 0x0409:
+                    return txt
+                if not fallback and rec.platformID in (0, 3):
+                    fallback = txt
+            if fallback:
+                return fallback
+        return path.stem
     except Exception:
         return path.stem
 

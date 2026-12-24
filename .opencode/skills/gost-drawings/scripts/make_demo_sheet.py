@@ -91,8 +91,9 @@ def build_demo(spec, out_path):
         raise SpecError("columns должен быть >= 1")
     gap_x = float(spec.get("gap_x", 40.0))
     gap_y = float(spec.get("gap_y", 36.0))
-    cap_fs = float(spec.get("caption_font_px", 17.0))
-    note_fs = float(spec.get("note_font_px", 17.0))
+    default_fs = round(mbs.row_px(2.5), 2)  # 2,5 мм по capHeight/em выбранного шрифта
+    cap_fs = float(spec.get("caption_font_px") or default_fs)
+    note_fs = float(spec.get("note_font_px") or default_fs)
     line_h = max(cap_fs, note_fs) * 1.3
     col_w = (safe_w - (cols - 1) * gap_x) / cols
     if col_w <= 100:
@@ -187,8 +188,8 @@ def build_demo(spec, out_path):
             root.append(c)
             ty = y_cursor + it["h"] + 6.0
             cap_style = ("text;html=0;align=center;verticalAlign=top;fillColor=none;strokeColor=none;"
-                         "whiteSpace=wrap;fontFamily=%s;fontSize=%g;fontStyle=0;fontColor=#000000;"
-                         % (mbs.FONT, cap_fs))
+                         "whiteSpace=wrap;fontFamily=%s;fontSize=%g;fontStyle=%d;fontColor=#000000;"
+                         % (mbs.FONT, cap_fs, mbs.FONT_STYLE))
             cap = ET.Element("mxCell", {"id": "demo-cap-%d" % idx, "parent": "content-layer",
                                         "vertex": "1", "value": "\n".join(it["cap_lines"]),
                                         "style": cap_style})
@@ -200,8 +201,8 @@ def build_demo(spec, out_path):
             if it["note_lines"]:
                 ny = ty + it["cap_h"] + 4.0
                 nstyle = ("text;html=0;align=left;verticalAlign=top;fillColor=none;strokeColor=none;"
-                          "whiteSpace=wrap;fontFamily=%s;fontSize=%g;fontStyle=0;fontColor=#000000;"
-                          % (mbs.FONT, note_fs))
+                          "whiteSpace=wrap;fontFamily=%s;fontSize=%g;fontStyle=%d;fontColor=#000000;"
+                          % (mbs.FONT, note_fs, mbs.FONT_STYLE))
                 note = ET.Element("mxCell", {"id": "demo-note-%d" % idx, "parent": "content-layer",
                                              "vertex": "1", "value": "\n".join(it["note_lines"]),
                                              "style": nstyle})
@@ -225,11 +226,15 @@ def main():
     p.add_argument("--spec", required=True, help="JSON-описание листа")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию OpenGOST type B)")
+                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+    p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
+                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
     args = p.parse_args()
     if args.font_family:
         mbs.FONT = args.font_family
-        mbs._FONT_CACHE = None
+    if args.font_family or args.font_style:
+        mbs.FONT_STYLE = args.font_style
+        mbs._refresh_font_globals()
     try:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
         spec["_spec_path"] = str(Path(args.spec).parent)

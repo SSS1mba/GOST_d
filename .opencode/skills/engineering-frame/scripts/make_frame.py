@@ -10,7 +10,7 @@ Supported:
   * GOST 2.104-2006 and GOST R 2.104-2023, form 1 and form 2a:
     basic title block, graphs 19-23, 24-25 (form 1), 26-29/34 (form 1), 26 (form 2a),
     30, 31/32, 35 "Вер." (2023)
-  * font: OpenGOST type B Regular (GOST 2.304-81) from assets/font, or any installed family
+  * font: GOST Type BU (тип Б, ГОСТ 2.304-81) from assets/font, or any installed family
 
 Usage example:
   python make_frame.py --format A3 --orientation landscape --form 1 \
@@ -174,25 +174,40 @@ FORMATS = {               # mm, portrait (w, h)
 }
 
 # ГОСТ 2.304-81: ряд размеров шрифта h (мм) и соответствующий CSS/draw.io font-size (px/pt).
-# OpenGOST type B: capHeight/em = 0.588; 1 px = 0.254 мм; pt = px * 0.72.
+# capHeight/em берётся из выбранного TTF; fallback — GOST Type BU (1002/1460); 1 px = 0.254 мм.
 FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
-CAP_RATIO = 0.588
+DEFAULT_CAP_RATIO = 1002.0 / 1460.0
 PT2PX = 1.0 / 0.72
 
 
-def row_px(h_mm):
-    return h_mm / (CAP_RATIO * 0.254)
+def font_cap_ratio(font):
+    """capHeight/em по контуру глифа «Н» (или OS/2 sCapHeight), не по имени шрифта."""
+    try:
+        cmap = font.getBestCmap() or {}
+        upm = font["head"].unitsPerEm
+        glyf = font["glyf"]
+        for cp in (0x41D, 0x48):
+            gn = cmap.get(cp)
+            if gn:
+                g = glyf[gn]
+                y_max = getattr(g, "yMax", 0) or 0
+                ratio = y_max / float(upm)
+                if 0.4 <= ratio <= 0.9:
+                    return ratio
+        cap = getattr(font.get("OS/2"), "sCapHeight", 0) or 0
+        if cap and 0.4 <= cap / float(upm) <= 0.9:
+            return cap / float(upm)
+    except Exception:
+        pass
+    return DEFAULT_CAP_RATIO
 
 
-def row_pt(h_mm):
-    return row_px(h_mm) * 0.72
+def row_px(h_mm, cap_ratio=DEFAULT_CAP_RATIO):
+    return h_mm / (cap_ratio * 0.254)
 
 
-FS_LABEL = row_pt(2.5)        # 12.05 pt ≈ 16.7 px
-FS_DESIGNATION = row_pt(7.0)  # 33.75 pt
-FS_TITLE = row_pt(5.0)        # 24.1 pt
-FS_VALUE = row_pt(3.5)        # 16.9 pt
-FS_EXTRA = row_pt(5.0)
+def row_pt(h_mm, cap_ratio=DEFAULT_CAP_RATIO):
+    return row_px(h_mm, cap_ratio) * 0.72
 
 
 def mm(v):
@@ -213,12 +228,14 @@ def text_vshift(pt):
 class FontMetrics:
     def __init__(self, font_file):
         self.font = None
+        self.cap_ratio = DEFAULT_CAP_RATIO
         if TTFont and font_file and Path(font_file).exists():
             try:
                 self.font = TTFont(str(font_file))
                 self.cmap = self.font.getBestCmap()
                 self.hmtx = self.font["hmtx"]
                 self.upm = self.font["head"].unitsPerEm
+                self.cap_ratio = font_cap_ratio(self.font)
             except Exception as exc:  # битый/невалидный шрифт — работаем с fallback
                 print("WARN: не удалось прочитать шрифт %s (%s); используется приблизительная ширина"
                       % (font_file, exc))
@@ -269,11 +286,11 @@ class FontMetrics:
     def fit_single(self, text, avail_w_mm, avail_h_mm, allowed_h=(7.0, 5.0, 3.5, 2.5)):
         """Однострочный текст: наибольший кегль ряда ГОСТ, влезающий по ширине/высоте."""
         for h in sorted(allowed_h, reverse=True):
-            pt = row_pt(h)
+            pt = row_pt(h, self.cap_ratio)
             if self.width_mm(text, pt) <= avail_w_mm and self.fits([text], avail_w_mm, avail_h_mm, pt):
                 return pt, h, True
         h = min(allowed_h)
-        return row_pt(h), h, False
+        return row_pt(h, self.cap_ratio), h, False
 
     def fit_row(self, text, avail_w_mm, avail_h_mm, allowed_h=(5.0, 3.5, 2.5),
                 max_lines=None):
@@ -281,14 +298,14 @@ class FontMetrics:
         с переносом по словам. Возвращает (строки, pt, h_mm)."""
         allowed = sorted(allowed_h, reverse=True)
         for h in allowed:
-            pt = row_pt(h)
+            pt = row_pt(h, self.cap_ratio)
             lines = self.wrap(text, pt, avail_w_mm)
             if max_lines is not None and len(lines) > max_lines:
                 continue
             if self.fits(lines, avail_w_mm, avail_h_mm, pt):
                 return lines, pt, h
         h = allowed[-1]
-        pt = row_pt(h)
+        pt = row_pt(h, self.cap_ratio)
         lines = self.wrap(text, pt, avail_w_mm)
         if max_lines is not None and len(lines) > max_lines:
             lines = lines[:max_lines]
@@ -398,6 +415,8 @@ def build_frame(args):
     if args.orientation == "landscape":
         w_mm, h_mm = h_mm, w_mm
     metrics = FontMetrics(args.font_file)
+    fs_label = row_pt(2.5, metrics.cap_ratio)
+    fs_value = row_pt(3.5, metrics.cap_ratio)
     fb = FrameBuilder(w_mm, h_mm, args.font_family, metrics,
                       fontstyle=int(getattr(args, "font_style", 0)))
     edition = frame_edition(args.gost)
@@ -476,8 +495,8 @@ def build_frame(args):
         fb.line(x0, row_bottom_y, x0 + 185, row_bottom_y, THICK)
         fb.line(x0, row_bottom_y, x0, h_mm - 5.0, THICK)
         fb.line(x0 + 185, row_bottom_y, x0 + 185, h_mm - 5.0, THICK)
-        fb.cell_text("Копировал", x0, row_bottom_y, x0 + 135, h_mm - 5.0, FS_LABEL)
-        fb.cell_text("Формат %s" % fmt, x0 + 135, row_bottom_y, x0 + 185, h_mm - 5.0, FS_LABEL)
+        fb.cell_text("Копировал", x0, row_bottom_y, x0 + 135, h_mm - 5.0, fs_label)
+        fb.cell_text("Формат %s" % fmt, x0 + 135, row_bottom_y, x0 + 185, h_mm - 5.0, fs_label)
 
         # основной блок: слева 65, середина 70, справа 50
         fb.line(x0 + 65, y0, x0 + 65, y0 + 55, THICK)
@@ -503,15 +522,15 @@ def build_frame(args):
             # в 2023 обозначение — 110 мм и отдельная графа 35 «Вер.» — 10 мм
             fb.line(x0 + 175, y0, x0 + 175, y0 + 15, THICK)
             fb.line(x0 + 175, y0 + 5, x0 + 185, y0 + 5, THIN)
-            fb.cell_text("Вер.", x0 + 175, y0, x0 + 185, y0 + 5, FS_LABEL)
+            fb.cell_text("Вер.", x0 + 175, y0, x0 + 185, y0 + 5, fs_label)
             if getattr(args, "version", ""):
-                fb.cell_text(str(args.version), x0 + 175, y0 + 5, x0 + 185, y0 + 15, FS_VALUE)
+                fb.cell_text(str(args.version), x0 + 175, y0 + 5, x0 + 185, y0 + 15, fs_value)
 
-        fb.cell_text("Изм.", x0, y0 + 20, x0 + 7, y0 + 25, FS_LABEL)
-        fb.cell_text("Лист", x0 + 7, y0 + 20, x0 + 17, y0 + 25, FS_LABEL)
-        fb.cell_text("№ докум.", x0 + 17, y0 + 20, x0 + 40, y0 + 25, FS_LABEL)
-        fb.cell_text("Подп.", x0 + 40, y0 + 20, x0 + 55, y0 + 25, FS_LABEL)
-        fb.cell_text("Дата", x0 + 55, y0 + 20, x0 + 65, y0 + 25, FS_LABEL)
+        fb.cell_text("Изм.", x0, y0 + 20, x0 + 7, y0 + 25, fs_label)
+        fb.cell_text("Лист", x0 + 7, y0 + 20, x0 + 17, y0 + 25, fs_label)
+        fb.cell_text("№ докум.", x0 + 17, y0 + 20, x0 + 40, y0 + 25, fs_label)
+        fb.cell_text("Подп.", x0 + 40, y0 + 20, x0 + 55, y0 + 25, fs_label)
+        fb.cell_text("Дата", x0 + 55, y0 + 20, x0 + 65, y0 + 25, fs_label)
         roles = [
             ("Разраб.", args.razrab, 25, 30),
             ("Пров.", args.prov, 30, 35),
@@ -549,21 +568,21 @@ def build_frame(args):
             for i, line in enumerate(title_lines):
                 c = cy + (i - (len(title_lines) - 1) / 2.0) * pitch
                 fb.text_center(line, x0 + 65 + 35, c, 70 - 2.0, 6.0, pt_t)
-        fb.cell_text("Лит.", x0 + 135, y0 + 15, x0 + 150, y0 + 20, FS_LABEL)
-        fb.cell_text("Масса", x0 + 150, y0 + 15, x0 + 167, y0 + 20, FS_LABEL)
-        fb.cell_text("Масштаб", x0 + 167, y0 + 15, x0 + 185, y0 + 20, FS_LABEL)
+        fb.cell_text("Лит.", x0 + 135, y0 + 15, x0 + 150, y0 + 20, fs_label)
+        fb.cell_text("Масса", x0 + 150, y0 + 15, x0 + 167, y0 + 20, fs_label)
+        fb.cell_text("Масштаб", x0 + 167, y0 + 15, x0 + 185, y0 + 20, fs_label)
         if args.litera:
-            fb.cell_text(args.litera, x0 + 135, y0 + 20, x0 + 140, y0 + 35, FS_VALUE)
+            fb.cell_text(args.litera, x0 + 135, y0 + 20, x0 + 140, y0 + 35, fs_value)
         if args.mass:
-            fb.cell_text(args.mass, x0 + 150, y0 + 20, x0 + 167, y0 + 35, FS_VALUE)
+            fb.cell_text(args.mass, x0 + 150, y0 + 20, x0 + 167, y0 + 35, fs_value)
         if args.scale:
-            fb.cell_text(args.scale, x0 + 167, y0 + 20, x0 + 185, y0 + 35, FS_VALUE)
-        fb.cell_text("Лист", x0 + 135, y0 + 35, x0 + 145, y0 + 40, FS_LABEL, align="left", pad_left=0.8)
+            fb.cell_text(args.scale, x0 + 167, y0 + 20, x0 + 185, y0 + 35, fs_value)
+        fb.cell_text("Лист", x0 + 135, y0 + 35, x0 + 145, y0 + 40, fs_label, align="left", pad_left=0.8)
         if args.sheet:
-            fb.cell_text(str(args.sheet), x0 + 145, y0 + 35, x0 + 155, y0 + 40, FS_LABEL)
-        fb.cell_text("Листов", x0 + 155, y0 + 35, x0 + 168, y0 + 40, FS_LABEL, align="left", pad_left=0.8)
+            fb.cell_text(str(args.sheet), x0 + 145, y0 + 35, x0 + 155, y0 + 40, fs_label)
+        fb.cell_text("Листов", x0 + 155, y0 + 35, x0 + 168, y0 + 40, fs_label, align="left", pad_left=0.8)
         if args.total_sheets:
-            fb.cell_text(str(args.total_sheets), x0 + 168, y0 + 35, x0 + 185, y0 + 40, FS_LABEL)
+            fb.cell_text(str(args.total_sheets), x0 + 168, y0 + 35, x0 + 185, y0 + 40, fs_label)
         org_text = "\n".join(str(o) for o in (args.org or []))
         if org_text.strip():
             org_lines, pt_org, _ = metrics.fit_row(org_text, 48.0, 13.0,
@@ -584,8 +603,8 @@ def build_frame(args):
         fb.line(x0, row_bottom_y, x0 + 185, row_bottom_y, THICK)
         fb.line(x0, row_bottom_y, x0, h_mm - 5.0, THICK)
         fb.line(x0 + 185, row_bottom_y, x0 + 185, h_mm - 5.0, THICK)
-        fb.cell_text("Копировал", x0, row_bottom_y, x0 + 135, h_mm - 5.0, FS_LABEL)
-        fb.cell_text("Формат %s" % fmt, x0 + 135, row_bottom_y, x0 + 185, h_mm - 5.0, FS_LABEL)
+        fb.cell_text("Копировал", x0, row_bottom_y, x0 + 135, h_mm - 5.0, fs_label)
+        fb.cell_text("Формат %s" % fmt, x0 + 135, row_bottom_y, x0 + 185, h_mm - 5.0, fs_label)
         right_x = 165.0 if edition == "2023" else 175.0
         for dx in (7, 17, 40, 55, 65):
             fb.line(x0 + dx, y0, x0 + dx, y0 + 15, THICK)
@@ -596,24 +615,24 @@ def build_frame(args):
         fb.line(x0, y0 + 10, x0 + 65, y0 + 10, THICK)
         if edition == "2023":
             fb.line(x0 + 165, y0 + 5, x0 + 175, y0 + 5, THICK)
-            fb.cell_text("Вер.", x0 + 165, y0, x0 + 175, y0 + 5, FS_LABEL)
+            fb.cell_text("Вер.", x0 + 165, y0, x0 + 175, y0 + 5, fs_label)
             if getattr(args, "version", ""):
-                fb.cell_text(str(args.version), x0 + 165, y0 + 5, x0 + 175, y0 + 15, FS_VALUE)
+                fb.cell_text(str(args.version), x0 + 165, y0 + 5, x0 + 175, y0 + 15, fs_value)
         fb.line(x0 + 175, y0 + 5, x0 + 185, y0 + 5, THICK)
-        fb.cell_text("Изм.", x0, y0 + 10, x0 + 7, y0 + 15, FS_LABEL)
-        fb.cell_text("Лист", x0 + 7, y0 + 10, x0 + 17, y0 + 15, FS_LABEL)
-        fb.cell_text("№ докум.", x0 + 17, y0 + 10, x0 + 40, y0 + 15, FS_LABEL)
-        fb.cell_text("Подп.", x0 + 40, y0 + 10, x0 + 55, y0 + 15, FS_LABEL)
-        fb.cell_text("Дата", x0 + 55, y0 + 10, x0 + 65, y0 + 15, FS_LABEL)
+        fb.cell_text("Изм.", x0, y0 + 10, x0 + 7, y0 + 15, fs_label)
+        fb.cell_text("Лист", x0 + 7, y0 + 10, x0 + 17, y0 + 15, fs_label)
+        fb.cell_text("№ докум.", x0 + 17, y0 + 10, x0 + 40, y0 + 15, fs_label)
+        fb.cell_text("Подп.", x0 + 40, y0 + 10, x0 + 55, y0 + 15, fs_label)
+        fb.cell_text("Дата", x0 + 55, y0 + 10, x0 + 65, y0 + 15, fs_label)
         des_full = args.designation or ""
         des_w = 100.0 if edition == "2023" else 110.0
         pt, _, ok_d = metrics.fit_single(des_full, des_w - 4.0, 13.0, (7.0, 5.0, 3.5, 2.5))
         if des_full and not ok_d:
             print("WARN: обозначение не помещается в графу %dx15 даже при минимальном кегле 2,5 мм" % des_w)
         fb.cell_text(des_full, x0 + 65, y0, x0 + 65 + des_w, y0 + 15, pt)
-        fb.cell_text("Лист", x0 + 175, y0, x0 + 185, y0 + 5, FS_LABEL)
+        fb.cell_text("Лист", x0 + 175, y0, x0 + 185, y0 + 5, fs_label)
         if args.sheet:
-            fb.cell_text(str(args.sheet), x0 + 175, y0 + 5, x0 + 185, y0 + 15, FS_VALUE)
+            fb.cell_text(str(args.sheet), x0 + 175, y0 + 5, x0 + 185, y0 + 15, fs_value)
 
     # ---- графа 26: обозначение, повёрнутое на 180° (или 90° для портрета >А4) ----
     des_full = args.designation or ""
@@ -718,8 +737,10 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
             sheet=(str(idx + 1) if total > 1 else ""),
             total_sheets=(str(total) if total > 1 else ""),
             org=org,
-            font_family=cfg.get("font_family", "OpenGOST type B"),
-            font_file=cfg.get("font_file", str(default_font_file)),
+            font_family=cfg.get("font_family", "GOST Type BU"),
+            font_file=cfg.get("font_file") or resolve_font_file(
+                cfg.get("font_family", "GOST Type BU"), int(cfg.get("font_style", 0)),
+                default_font_file.parent, default_font_file),
             allow_empty_fields=bool(cfg.get("allow_empty_fields", False)),
             frame_style=cfg.get("frame_style", cfg.get("style", "full")),
             font_style=int(cfg.get("font_style", 0)),
@@ -735,9 +756,30 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
     return created
 
 
+FONT_MAP = {
+    ("GOST Type BU", 0): "GOST_BU.TTF",
+    ("GOST Type BU", 2): "GOST_BU.TTF",
+    ("ГОСТ тип А", 0): "ГОСТ тип А.ttf",
+    ("ГОСТ тип А", 2): "ГОСТ тип А наклонный.ttf",
+    ("ГОСТ тип В", 0): "ГОСТ тип В.ttf",
+    ("ГОСТ тип В", 2): "ГОСТ тип В наклонный.ttf",
+    ("GOST type A", 0): "GOST.TTF",
+    ("GOST type B", 0): "GOST_0.TTF",
+    ("GOST type A", 2): "GOST.TTF",
+    ("GOST type B", 2): "GOST_0.TTF",
+}
+
+
+def resolve_font_file(family, style, font_dir, default_file):
+    fn = FONT_MAP.get((family, int(style))) or FONT_MAP.get((family, 0))
+    if fn and (font_dir / fn).exists():
+        return str(font_dir / fn)
+    return str(default_file)
+
+
 def main():
     here = Path(__file__).resolve().parent
-    default_font_file = here.parent / "assets" / "font" / "OpenGOSTtypeB-Regular.ttf"
+    default_font_file = here.parent / "assets" / "font" / "GOST_BU.TTF"
     p = argparse.ArgumentParser(description="Generate GOST 2.104-2006 engineering frame as Draw.io file")
     p.add_argument("--format", choices=sorted(FORMATS), default="A4")
     p.add_argument("--orientation", choices=["portrait", "landscape"], default="portrait")
@@ -758,14 +800,14 @@ def main():
     p.add_argument("--sheet", default="", help="номер листа; для формы 1 по умолчанию зависит от редакции, для 2а обязателен (≥2)")
     p.add_argument("--total-sheets", default="", help="всего листов; для формы 1 по умолчанию зависит от редакции")
     p.add_argument("--org", action="append", default=[], help="строка организации; можно повторять")
-    p.add_argument("--font-family", default="OpenGOST type B",
-                   help="семейство из assets/font/README.md (OpenGOST type B/A, GOST 2.304-81, "
-                        "GOST2304TypeASlanted, GOST2304TypeBSlanted и др.)")
+    p.add_argument("--font-family", default="GOST Type BU",
+                   help="семейство из assets/font/README.md (по умолчанию GOST Type BU; "
+                        "ГОСТ тип А, ГОСТ тип В, GOST type A/B)")
     p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
-                   help="fontStyle в draw.io: 0 — Regular/прямое (или заранее наклонный алиас), "
-                        "2 — Italic (настоящий наклонный face семейства GOST 2.304-81)")
+                   help="fontStyle в draw.io: 0 — прямое; 2 — наклонное (реальный italic-файл "
+                        "для ГОСТ тип А/В; для остальных — синтетический, только по согласию)")
     p.add_argument("--font-file", default=str(default_font_file),
-                   help="TTF для расчёта метрик текста; для не-OpenGOST семейства укажите TTF из assets/font")
+                   help="TTF для расчёта метрик текста; для нестандартного семейства укажите TTF из assets/font")
     p.add_argument("--allow-empty-fields", action="store_true",
                    help="осознанно разрешить пустые обозначение/наименование/организацию/Разраб. (только по решению пользователя)")
     p.add_argument("--frame-style", choices=["full", "basic"], default="full",
@@ -782,18 +824,8 @@ def main():
         if not args.output:
             p.error("нужен --output или --manifest")
         if args.font_file == str(default_font_file):
-            font_map = {
-                ("OpenGOST type B", 0): "OpenGOSTtypeB-Regular.ttf",
-                ("OpenGOST type A", 0): "OpenGOSTtypeA-Regular.ttf",
-                ("GOST 2.304-81", 0): "GOST2.304-81TypeA-Regular.ttf",
-                ("GOST 2.304-81", 2): "GOST2.304-81TypeA-Slanted.ttf",
-                ("GOST2304TypeASlanted", 0): "GOST2304TypeASlanted-Regular.ttf",
-                ("GOST2304TypeBSlanted", 0): "GOST2304TypeBSlanted-Regular.ttf",
-                ("GOST 2.304-81 Type B Slanted", 0): "GOST2.304-81TypeB-Slanted.ttf",
-            }
-            fn = font_map.get((args.font_family, args.font_style))
-            if fn and (default_font_file.parent / fn).exists():
-                args.font_file = str(default_font_file.parent / fn)
+            args.font_file = resolve_font_file(args.font_family, args.font_style,
+                                               default_font_file.parent, default_font_file)
         if "2.104" not in args.gost.replace("ГОСТ", "").replace(" ", ""):
             print("Внимание: скрипт реализует геометрию ГОСТ 2.104-2006 / ГОСТ Р 2.104-2023. "
                   "Для другого ГОСТа сверь размеры по открытому источнику (docs.cntd.ru, rags.ru, "
