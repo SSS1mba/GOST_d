@@ -1,0 +1,21 @@
+{
+  "name": "Логическая схема БД",
+  "notation": "crowfoot",
+  "layout": {"columns": 2},
+  "entities": [
+    {"name": "users", "fields": [
+      {"name": "id", "type": "bigint", "pk": true, "nullable": false},
+      {"name": "email", "type": "varchar(255)", "nullable": false, "unique": true}
+    ]},
+    {"name": "orders", "fields": [
+      {"name": "id", "type": "bigint", "pk": true, "nullable": false},
+      {"name": "user_id", "type": "bigint", "nullable": false,
+       "references": {"entity": "users", "field": "id"}},
+      {"name": "total", "type": "numeric(12,2)", "nullable": false}
+    ]}
+  ],
+  "relations": [
+    {"from": "users", "to": "orders", "from_card": "1", "to_card": "1..N"}
+  ],
+  "legend": {"title": "Условные обозначения", "items": ["PK — первичный ключ", "FK — внешний ключ"]}
+}

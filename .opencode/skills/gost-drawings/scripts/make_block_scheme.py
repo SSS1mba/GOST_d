@@ -12,9 +12,15 @@
 import argparse
 import importlib.util
 import json
+import math
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+try:
+    from fontTools.ttLib import TTFont
+except Exception:  # pragma: no cover
+    TTFont = None
 
 sys.dont_write_bytecode = True
 
@@ -36,6 +42,55 @@ ENGINEERING_FRAME = SKILL_DIR.parent / "engineering-frame" / "scripts" / "make_f
 OWN_FONT = SKILL_DIR / "assets" / "font" / FONT_FILE
 ENGINEERING_FONT = SKILL_DIR.parent / "engineering-frame" / "assets" / "font" / FONT_FILE
 
+_FONT_CACHE = None
+
+
+def _font_metrics():
+    global _FONT_CACHE
+    if _FONT_CACHE is None:
+        _FONT_CACHE = {}
+        for p in (OWN_FONT, ENGINEERING_FONT):
+            if TTFont and p.exists():
+                try:
+                    f = TTFont(str(p))
+                    _FONT_CACHE = {"cmap": f.getBestCmap(), "hmtx": f["hmtx"],
+                                   "upm": f["head"].unitsPerEm}
+                    break
+                except Exception:
+                    pass
+    return _FONT_CACHE
+
+
+def text_width(text, fs):
+    """Ширина строки в drawio px по метрикам OpenGOST (или оценка, если fonttools нет)."""
+    m = _font_metrics()
+    if m:
+        adv = 0.0
+        for ch in str(text):
+            g = m["cmap"].get(ord(ch))
+            adv += m["hmtx"][g][0] if g is not None else m["upm"] * 0.55
+        return adv / m["upm"] * fs
+    return len(str(text)) * 0.55 * fs
+
+
+def wrap_text_lines(text, fs, max_w):
+    out = []
+    for para in str(text).split("\n"):
+        words = para.split()
+        if not words:
+            out.append("")
+            continue
+        line = words[0]
+        for w in words[1:]:
+            cand = line + " " + w
+            if text_width(cand, fs) <= max_w:
+                line = cand
+            else:
+                out.append(line)
+                line = w
+        out.append(line)
+    return out
+
 NODE_TYPES = {
     "terminator": (220, 58, "terminator"),
     "process": (280, 76, "process"),
@@ -56,7 +111,7 @@ class SpecError(Exception):
 
 
 def node_style(kind, font_px=FS_MAIN):
-    base = ("html=0;whiteSpace=wrap;fontFamily=%s;fontSize=%d;fontStyle=2;fontColor=%s;"
+    base = ("html=0;whiteSpace=wrap;fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
             "align=center;verticalAlign=middle;strokeWidth=%s;strokeColor=%s;"
             % (FONT, font_px, TEXT_COLOR, STROKE, STROKE_COLOR))
     if kind == "terminator":
@@ -172,6 +227,14 @@ def validate_spec(spec):
                 raise SpecError("блок %s: w/h должны быть числами" % nid)
         else:
             w, h = float(dw), float(dh)
+            if typ != "connector":
+                # авто-размер по тексту (метрики OpenGOST), если w/h не заданы вручную
+                max_word = max((text_width(word, FS_MAIN) for word in str(text).split()), default=0.0)
+                if max_word > w - 24:
+                    w = min(440.0, math.ceil(max_word + 28))
+                lines = wrap_text_lines(text, FS_MAIN, w - 24)
+                need_h = len(lines) * FS_MAIN * 1.28 + 18
+                h = max(h, math.ceil(need_h))
         if w <= 0 or h <= 0:
             raise SpecError("блок %s: w/h должны быть > 0" % nid)
         if typ == "connector" and abs(w - h) > 0.01:
@@ -191,11 +254,26 @@ def validate_spec(spec):
     layout = spec.get("layout", {})
     if not isinstance(layout, dict):
         raise SpecError("layout должен быть объектом")
+    explicit_col = "col_pitch" in layout
+    explicit_row = "row_pitch" in layout
     try:
-        col_pitch = float(layout.get("col_pitch", 340))
-        row_pitch = float(layout.get("row_pitch", 140))
+        col_pitch = float(layout["col_pitch"]) if explicit_col else 0.0
+        row_pitch = float(layout["row_pitch"]) if explicit_row else 0.0
     except (TypeError, ValueError):
         raise SpecError("layout.col_pitch/row_pitch должны быть числами")
+    rows_h = {}
+    cols_w = {}
+    for n in nodes.values():
+        rows_h[n["row"]] = max(rows_h.get(n["row"], 0.0), n["h"])
+        cols_w[n["col"]] = max(cols_w.get(n["col"], 0.0), n["w"])
+    if not explicit_row:
+        for r in range(min(rows_h), max(rows_h)):
+            row_pitch = max(row_pitch, rows_h.get(r, 0.0) / 2.0 + rows_h.get(r + 1, 0.0) / 2.0 + 50.0)
+        row_pitch = max(row_pitch, 80.0)
+    if not explicit_col:
+        for c in range(min(cols_w), max(cols_w)):
+            col_pitch = max(col_pitch, cols_w.get(c, 0.0) / 2.0 + cols_w.get(c + 1, 0.0) / 2.0 + 70.0)
+        col_pitch = max(col_pitch, 120.0)
     if col_pitch <= 0 or row_pitch <= 0:
         raise SpecError("layout.col_pitch/row_pitch должны быть > 0")
     for nid in order:
@@ -348,6 +426,19 @@ def get_bbox(nodes, edges=None):
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def check_min_gaps(nodes, edges):
+    for e in edges:
+        a, b = nodes[e["from"]], nodes[e["to"]]
+        dx = max(b["x"] - (a["x"] + a["w"]), a["x"] - (b["x"] + b["w"]), 0.0)
+        dy = max(b["y"] - (a["y"] + a["h"]), a["y"] - (b["y"] + b["h"]), 0.0)
+        gap = math.hypot(dx, dy)
+        if gap < 28.0:
+            raise SpecError(
+                "блоки %s→%s слишком близко (зазор %.0f px ≈ %.1f мм) — стрелка закрывает линию; "
+                "увеличьте layout.row_pitch/col_pitch (рекомендуется ≥ 40–50 px)"
+                % (e["from"], e["to"], gap, gap * 25.4 / 100.0))
+
+
 def load_engineering_frame():
     if not ENGINEERING_FRAME.exists():
         raise SpecError("для рамки нужен скилл engineering-frame: не найден %s" % ENGINEERING_FRAME)
@@ -372,7 +463,7 @@ def build_frame_layer(frame_spec, fmt, orientation):
         str(OWN_FONT) if OWN_FONT.exists() else
         (str(ENGINEERING_FONT) if ENGINEERING_FONT.exists() else ""))
     args = argparse.Namespace(
-        format=fmt, orientation=orientation, gost="ГОСТ 2.104-2006", form=form,
+        format=fmt, orientation=orientation, gost=str(frame_spec.get("gost", "ГОСТ Р 2.104-2023")), form=form,
         designation=str(frame_spec.get("designation", "")),
         designation_line2=str(frame_spec.get("designation_line2", "")),
         title=[str(t) for t in title],
@@ -384,7 +475,8 @@ def build_frame_layer(frame_spec, fmt, orientation):
         litera=str(frame_spec.get("litera", "")),
         mass=str(frame_spec.get("mass", "")),
         scale=str(frame_spec.get("scale", "1:1")),
-        sheet=str(frame_spec.get("sheet", "1" if form == "1" else "")),
+        version=str(frame_spec.get("version", "")),
+        sheet=str(frame_spec.get("sheet", "")),
         total_sheets=str(frame_spec.get("total_sheets", "")),
         org=[str(o) for o in org],
         font_family=FONT,
@@ -392,6 +484,28 @@ def build_frame_layer(frame_spec, fmt, orientation):
     )
     fb, w_mm, h_mm = mf.build_frame(args)
     return fb.cells, w_mm, h_mm, (55.0 if form == "1" else 15.0)
+
+
+def make_legend(spec, fs=FS_SMALL):
+    legend = spec.get("legend")
+    if not legend:
+        return None
+    if isinstance(legend, dict):
+        title = legend.get("title", "Условные обозначения")
+        items = legend.get("items") or []
+        texts = ([str(title)] if title else []) + [str(x) for x in items]
+    elif isinstance(legend, list):
+        texts = [str(x) for x in legend]
+    else:
+        raise SpecError("legend должен быть объектом {title, items} или массивом строк")
+    if not texts:
+        raise SpecError("legend пуст")
+    max_w = max(text_width(t, fs) for t in texts)
+    return {
+        "text": "\n".join(texts),
+        "w": max(220.0, math.ceil(max_w + 30)),
+        "h": math.ceil(len(texts) * fs * 1.35 + 24),
+    }
 
 
 def build_drawio(spec, out_path):
@@ -403,7 +517,11 @@ def build_drawio(spec, out_path):
         fmt = frame_spec.get("format", fmt)
     if isinstance(frame_spec, dict) and "orientation" in frame_spec:
         orientation = frame_spec.get("orientation", orientation)
+    frame_gost = str((frame_spec or {}).get("gost", "ГОСТ Р 2.104-2023")) if isinstance(frame_spec, dict) else ""
     compute_edges(nodes, edges)
+    check_min_gaps(nodes, edges)
+    legend = make_legend(spec)
+    legend_rect = None
     frame_cells = []
     if isinstance(frame_spec, dict) and frame_spec.get("enabled", True):
         if fmt not in FORMATS_SUPPORTED:
@@ -414,16 +532,24 @@ def build_drawio(spec, out_path):
         for key in ("designation", "title", "org"):
             val = frame_spec.get(key)
             if not val or (isinstance(val, list) and not any(str(x).strip() for x in val)):
-                print("ВНИМАНИЕ: в рамке не заполнено поле «%s» — заполните его в draw.io" % key)
+                raise SpecError("в рамке не заполнено поле «%s» — укажите designation, title, org" % key)
         if fmt == "A4" and orientation == "landscape":
-            print("ВНИМАНИЕ: ГОСТ 2.104-2006 п. 5.3 — на А4 основную надпись располагают вдоль короткой стороны листа")
-        frame_cells, w_mm, h_mm, title_h = build_frame_layer(frame_spec, fmt, orientation)
+            print("ВНИМАНИЕ: ГОСТ 2.104 (2006/Р 2.104-2023) — на А4 основную надпись располагают вдоль короткой стороны листа")
+        try:
+            frame_cells, w_mm, h_mm, title_h = build_frame_layer(frame_spec, fmt, orientation)
+        except ValueError as exc:
+            raise SpecError(str(exc))
         x0, y0, x1, y1 = get_bbox(nodes, edges)
         bw, bh = x1 - x0, y1 - y0
-        safe_x0 = (20.0 + 6.0) * K
-        safe_y0 = (5.0 + 6.0) * K
-        safe_x1 = (w_mm - 5.0 - 6.0) * K
-        safe_y1 = (h_mm - 5.0 - title_h - 6.0) * K
+        form = str(frame_spec.get("form", "1"))
+        portrait_band = (fmt != "A4" or form == "2a") and h_mm > w_mm
+        left_edge = 20.0 if fmt == "A4" else 32.0      # полоса 19-23: внутри рамки или в поле А4
+        right_edge = w_mm - 5.0 - (14.0 if portrait_band else 0.0)
+        safe_x0 = (left_edge + 4.0) * K
+        safe_y0 = (5.0 + 14.0 + 4.0) * K
+        safe_x1 = (right_edge - 4.0) * K
+        bottom_reserve = (5.0 + title_h + (8.0 if form == "1" else 0.0))
+        safe_y1 = (h_mm - 5.0 - bottom_reserve - 4.0) * K
         if bw > safe_x1 - safe_x0 or bh > safe_y1 - safe_y0:
             raise SpecError(
                 "схема (%.1f×%.1f px) не помещается в свободную область листа %s %s (%.1f×%.1f px); "
@@ -432,8 +558,11 @@ def build_drawio(spec, out_path):
         dx = safe_x0 + (safe_x1 - safe_x0 - bw) / 2.0 - x0
         dy = safe_y0 + (safe_y1 - safe_y0 - bh) / 2.0 - y0
         shift_geometry(nodes, edges, dx, dy)
-        # графа 26 (70×14 мм в левом верхнем углу, x=20..90, y=5..19 мм) не должна пересекаться схемой
-        gx0, gy0, gx1, gy1 = 20.0 * K, 5.0 * K, 90.0 * K, 19.0 * K
+        # дополнительные графы 26-29/34 (верхняя полоса 137×14 или 14×137 в портрете)
+        if portrait_band:
+            gx0, gy0, gx1, gy1 = (w_mm - 19.0) * K, 5.0 * K, (w_mm - 5.0) * K, 142.0 * K
+        else:
+            gx0, gy0, gx1, gy1 = 20.0 * K, 5.0 * K, 157.0 * K, 19.0 * K
         pad = 2.0 * K
         bx0, by0, bx1, by1 = get_bbox(nodes, edges)
         if bx0 < gx1 + pad and bx1 > gx0 - pad and by0 < gy1 + pad and by1 > gy0 - pad:
@@ -444,8 +573,17 @@ def build_drawio(spec, out_path):
             elif bx1 + need_dx <= safe_x1:
                 shift_geometry(nodes, edges, need_dx, 0)
             else:
-                raise SpecError("схема пересекает графу 26 (70×14 мм в левом верхнем углу) и не помещается "
+                raise SpecError("схема пересекает дополнительные графы 26-29/34 и не помещается "
                                 "в оставшейся области листа — увеличьте формат или уменьшите схему")
+        if legend:
+            bx0, by0, bx1, by1 = get_bbox(nodes, edges)
+            lx = max(safe_x0, bx0)
+            ly = by1 + 24.0
+            lw = min(legend["w"], safe_x1 - lx)
+            if lx + lw > safe_x1 + 0.1 or ly + legend["h"] > safe_y1 + 0.1:
+                raise SpecError("схема + условные обозначения не помещаются в лист — увеличьте формат "
+                                "или сократите легенду")
+            legend_rect = (lx, ly, lw, legend["h"])
         page_w, page_h = w_mm * K, h_mm * K
     else:
         x0, y0, x1, y1 = get_bbox(nodes, edges)
@@ -453,17 +591,28 @@ def build_drawio(spec, out_path):
         shift_geometry(nodes, edges, margin - x0, margin - y0)
         page_w = (x1 - x0) + 2 * margin
         page_h = (y1 - y0) + 2 * margin
+        if legend:
+            bx0, by0, bx1, by1 = get_bbox(nodes, edges)
+            lx = margin
+            ly = by1 + 36.0
+            lw = legend["w"]
+            legend_rect = (lx, ly, lw, legend["h"])
+            page_w = max(page_w, lx + lw + margin)
+            page_h = max(page_h, ly + legend["h"] + margin)
         frame_cells = []
 
     mxfile = ET.Element("mxfile", {"host": "app.diagrams.net", "type": "device", "compressed": "false"})
     diagram = ET.SubElement(mxfile, "diagram", {"id": "gost-block-scheme",
                                                 "name": str(spec.get("name", "Блок-схема"))})
-    model = ET.SubElement(diagram, "mxGraphModel", {
+    model_attrs = {
         "dx": "1000", "dy": "800", "grid": "1", "gridSize": "10", "guides": "1",
         "tooltips": "1", "connect": "1", "arrows": "1", "fold": "1", "page": "1",
         "pageScale": "1", "pageWidth": "%.2f" % page_w, "pageHeight": "%.2f" % page_h,
         "background": "#FFFFFF", "math": "0", "shadow": "0",
-    })
+    }
+    if frame_cells and frame_gost:
+        model_attrs["gost"] = frame_gost
+    model = ET.SubElement(diagram, "mxGraphModel", model_attrs)
     root = ET.SubElement(model, "root")
     ET.SubElement(root, "mxCell", {"id": "0"})
     if frame_cells:
@@ -489,7 +638,7 @@ def build_drawio(spec, out_path):
         style = ("noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=%s;strokeWidth=%s;"
                  "startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;"
                  "dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=%s;exitY=%s;entryX=%s;entryY=%s;"
-                 "fontFamily=%s;fontSize=%d;fontStyle=2;fontColor=%s;labelBackgroundColor=#FFFFFF;"
+                 "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;labelBackgroundColor=#FFFFFF;"
                  % (EDGE_COLOR, STROKE, sp[2], sp[3], tp[2], tp[3], FONT, FS_SMALL, TEXT_COLOR))
         attrs = {"id": eid, "parent": "content-layer", "edge": "1",
                  "source": "node-" + str(e["from"]), "target": "node-" + str(e["to"]),
@@ -512,6 +661,18 @@ def build_drawio(spec, out_path):
                 ox = 0.0
                 oy = -(FS_SMALL / 2.0 + 8.0)
             ET.SubElement(g, "mxPoint", {"x": "%.1f" % ox, "y": "%.1f" % oy, "as": "offset"})
+        root.append(c)
+    if legend_rect:
+        lx, ly, lw, lh = legend_rect
+        lstyle = ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=left;verticalAlign=top;"
+                  "fillColor=%s;strokeColor=%s;strokeWidth=%s;spacingLeft=8;spacingTop=6;"
+                  "fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
+                  % (WHITE, STROKE_COLOR, STROKE, FONT, FS_SMALL, TEXT_COLOR))
+        c = ET.Element("mxCell", {"id": "legend", "parent": "content-layer", "vertex": "1",
+                                  "value": legend["text"], "style": lstyle})
+        ET.SubElement(c, "mxGeometry", {"x": "%.2f" % lx, "y": "%.2f" % ly,
+                                        "width": "%.2f" % lw, "height": "%.2f" % lh,
+                                        "as": "geometry"})
         root.append(c)
     ET.indent(mxfile, space="  ")
     tree = ET.ElementTree(mxfile)

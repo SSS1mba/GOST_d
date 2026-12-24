@@ -36,6 +36,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import zipfile
@@ -65,12 +66,13 @@ S_MUST, S_LAYOUT, S_MATH, S_BIB, S_META = (
 )
 SECTIONS = (S_MUST, S_LAYOUT, S_MATH, S_BIB, S_META)
 
-# Подписи: «Рисунок 1 — …», «Рисунок 1.2 — …», «Рисунок А.1 — …»
+# Подписи по ГОСТ 7.32-2017 (короткое тире «–»): «Рисунок 1 – …», «Рисунок 1.2 – …»
 NUM = r"(?:[А-ЯA-Z]|\d+)(?:\.\d+)*"
-FIGURE_RE = re.compile(rf"^Рисунок\s+({NUM})\s+—\s+\S")
-TABLE_RE = re.compile(rf"^Таблица\s+({NUM})\s+—\s+\S")
+FIGURE_RE = re.compile(rf"^Рисунок\s+({NUM})\s+–\s+\S")
+TABLE_RE = re.compile(rf"^Таблица\s+({NUM})\s+–\s+\S")
 FORMULA_NO_RE = re.compile(rf"^\(({NUM})\)$")
-CAPTION_STRICT = re.compile(rf"^(Таблица|Рисунок)\s+{NUM}\s+—")
+# Строгий формат подписи: «Таблица N – Название» / «Рисунок N – Название» (короткое тире)
+CAPTION_STRICT = re.compile(rf"^(Таблица|Рисунок)\s+{NUM}\s+–")
 CITY_YEAR_RE = re.compile(r"^[А-ЯЁ][А-Яа-яЁё\-\. ]{2,30}[\s,–—-]+(?:19|20)\d\d\.?$")
 GENERATOR_RE = re.compile(r"python|docx|generated|script|bot|openai|claude|gpt",
                           re.IGNORECASE)
@@ -181,6 +183,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                     help="требуемое значение dc:creator и cp:lastModifiedBy")
     ap.add_argument("--strict-metadata", action="store_true",
                     help="проверять даты, число правок и TotalTime как GATE")
+    ap.add_argument("--brief", action="store_true",
+                    help="краткий вывод: только нарушения, отклонения и сводка")
+    ap.add_argument("--json", action="store_true",
+                    help="машиночитаемый JSON: только нарушения и счётчики")
     return ap.parse_args(argv)
 
 
@@ -526,7 +532,7 @@ def main(argv: list[str] | None = None) -> int:
     loose_fig = [para_text(p).strip() for p in paras
                  if para_text(p).strip().startswith("Рисунок ")]
     bad_fig = [t for t in loose_fig if not FIGURE_RE.match(t)]
-    check(S_LAYOUT, GATE, "подписи рисунков вида «Рисунок N — Название»",
+    check(S_LAYOUT, GATE, "подписи рисунков вида «Рисунок N – Название»",
           not bad_fig, f"всего {len(loose_fig)}, нарушений {len(bad_fig)}: "
                        + "; ".join(bad_fig[:3]))
 
@@ -590,7 +596,7 @@ def main(argv: list[str] | None = None) -> int:
             repeats = header is not None and header.get(f"{{{W}}}val") != "0"
             if not repeats:
                 no_repeat_header.append(f"{prev[:60] or '(без надписи)'} ({len(rows)} строк)")
-    check(S_LAYOUT, GATE, "над каждой таблицей стоит надпись «Таблица N — Название»",
+    check(S_LAYOUT, GATE, "над каждой таблицей стоит надпись «Таблица N – Название»",
           not bad_tbl, f"таблиц {content_tables}, с надписью {captioned}, "
                        f"без надписи {len(bad_tbl)}: " + "; ".join(bad_tbl[:3]))
     check(S_LAYOUT, INFO, "перечни, свёрстанные таблицей и не требующие номера",
@@ -988,6 +994,40 @@ def main(argv: list[str] | None = None) -> int:
     gates = [r for r in results if r[1] == GATE]
     failed = [r for r in gates if not r[3]]
     must_failed = [r for r in failed if r[0] == S_MUST]
+    if args.json:
+        out = {
+            "file": docx.name, "profile": args.profile, "doctype": args.doctype,
+            "gates": len(gates), "failed": len(failed),
+            "failed_must": len(must_failed), "result": "PASS" if not failed else "FAIL",
+            "violations": [
+                {"section": sec, "kind": kind, "name": name, "detail": detail}
+                for sec, kind, name, ok, detail in results
+                if (kind == GATE and not ok) or kind == DEVIATION
+            ],
+            "info": [
+                {"section": sec, "name": name, "detail": detail}
+                for sec, kind, name, ok, detail in results
+                if kind == INFO and not ok
+            ],
+        }
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if not failed else 1
+    if args.brief:
+        print(f"=== Приёмка: {docx.name} === профиль {args.profile} ({prof['name']}), "
+              f"вид {args.doctype}")
+        for section in SECTIONS:
+            rows = [r for r in results if r[0] == section
+                    and ((r[1] == GATE and not r[3]) or r[1] == DEVIATION)]
+            if not rows:
+                continue
+            print(f"--- {section} ---")
+            for _, kind, name, ok, detail in rows:
+                mark = " откл. " if kind == DEVIATION else "  FAIL "
+                print(mark + name + (f"  :: {detail}" if detail else ""))
+        print(f"Гейтов: {len(gates)}, нарушено: {len(failed)}"
+              f" (из них обязательных элементов: {len(must_failed)})")
+        print("ИТОГ:", "PASS" if not failed else "FAIL")
+        return 0 if not failed else 1
     print(f"\n=== Приёмка: {docx.name} ===")
     print(f"профиль {args.profile} ({prof['name']}), вид документа {args.doctype}")
     for section in SECTIONS:

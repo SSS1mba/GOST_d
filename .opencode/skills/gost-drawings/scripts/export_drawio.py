@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Экспорт .drawio → PNG (300 dpi, размер страницы) и SVG (текст в кривых).
 
-Требуется draw.io CLI (Windows: C:\\Program Files\\draw.io\\draw.io.exe) и PyMuPDF для SVG.
+Поддерживает сжатые и многолистовые .drawio (каждая страница экспортируется отдельно).
 Пример:
   python -B export_drawio.py "gost_result/Draw.io/block.drawio" --outdir gost_result
-Результат: <outdir>/PNG/<имя>.png (с DPI=300 в метаданных) и <outdir>/SVG/<имя>.svg.
+  python -B export_drawio.py "файл.drawio" --outdir tmp_preview --preview-only
+Результат: <outdir>/PNG/<имя>.png (DPI в метаданных), <outdir>/SVG/<имя>.svg,
+опционально <outdir>/PREVIEW/<имя>.png.
 """
 import argparse
 import os
@@ -14,11 +16,12 @@ import subprocess
 import sys
 import tempfile
 import time
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.dont_write_bytecode = True
+
+from drawio_common import load_pages, page_size, safe_filename_part
 
 
 def find_drawio(arg):
@@ -30,17 +33,9 @@ def find_drawio(arg):
     return None
 
 
-def read_page(path):
-    root = ET.parse(path).getroot()
-    model = root.find(".//mxGraphModel")
-    if model is None:
-        raise ValueError("в файле нет mxGraphModel")
-    return float(model.get("pageWidth", 0)), float(model.get("pageHeight", 0))
-
-
 def wait_file(path, timeout=60.0):
     # Ждём не только появления файла, но и стабилизации размера: draw.io на Windows
-    # может вернуть управление раньше, чем допишет PNG/PDF (иначе экспорт обрежется).
+    # может вернуть управление раньше, чем допишет PDF.
     t0 = time.time()
     last_size = -1
     while time.time() - t0 < timeout:
@@ -53,64 +48,101 @@ def wait_file(path, timeout=60.0):
     return False
 
 
-def main():
-    p = argparse.ArgumentParser(description="Экспорт Draw.io в PNG 300 dpi и SVG (текст в кривых)")
-    p.add_argument("drawio", help="исходный .drawio")
-    p.add_argument("--outdir", default="gost_result", help="папка результата (PNG/ и SVG/ внутри)")
-    p.add_argument("--drawio-exe", default="", help="путь к draw.io.exe / drawio")
-    p.add_argument("--scale", type=float, default=3.0, help="масштаб PNG (3 = 300 dpi для 100 ед/дюйм)")
-    p.add_argument("--dpi", type=int, default=300, help="DPI в метаданных PNG")
-    p.add_argument("--no-png", action="store_true")
-    p.add_argument("--no-svg", action="store_true")
-    p.add_argument("--no-font", action="store_true", help="не копировать font/ в outdir")
-    args = p.parse_args()
+def font_installed():
+    home = Path.home()
+    cands = [
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
+        home / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
+        home / ".local" / "share" / "fonts" / "OpenGOSTtypeB-Regular.ttf",
+        home / ".fonts" / "OpenGOSTtypeB-Regular.ttf",
+        Path("/usr/share/fonts/truetype/opengost/OpenGOSTtypeB-Regular.ttf"),
+    ]
+    return any(p.exists() for p in cands)
 
-    src = Path(args.drawio).resolve()
-    if not src.exists():
-        print("ОШИБКА: файл не найден:", src, file=sys.stderr)
-        sys.exit(1)
-    exe = find_drawio(args.drawio_exe)
-    if not exe:
-        print("ОШИБКА: не найден draw.io CLI (укажите --drawio-exe)", file=sys.stderr)
-        sys.exit(1)
+
+def effective_scale(args):
+    if args.scale is not None:
+        return float(args.scale)
+    return float(args.dpi) / 100.0
+
+
+def export_one(src, exe, outdir, args):
     try:
-        pw, ph = read_page(src)
+        pages = load_pages(src)
     except Exception as exc:
-        print("ОШИБКА: %s" % exc, file=sys.stderr)
-        sys.exit(1)
-    outdir = Path(args.outdir)
-    base = src.stem
+        print("ОШИБКА: %s (%s)" % (exc, src.name), file=sys.stderr)
+        return False
+    if len(pages) > 1:
+        print("ВНИМАНИЕ: многолистовой файл %s: %d страниц — экспортируются все"
+              % (src.name, len(pages)), file=sys.stderr)
+    scale = effective_scale(args)
+    base_stem = src.stem
+    ok = True
     with tempfile.TemporaryDirectory(prefix="gost_export_") as td:
         td = Path(td)
-        if not (args.no_png and args.no_svg):
+        try:
+            import pymupdf
+        except Exception:
+            print("ОШИБКА: нужен PyMuPDF (pip install pymupdf)", file=sys.stderr)
+            return False
+        try:
+            from PIL import Image
+        except Exception:
+            Image = None
+
+        for idx, page_info in enumerate(pages):
+            page_name = page_info["name"]
+            pw, ph = page_size(page_info["model"])
+            if len(pages) == 1:
+                base = base_stem
+            else:
+                base = "%s - %02d %s" % (base_stem, idx + 1, safe_filename_part(page_name))
+            tmp_pdf = td / ("page-%d.pdf" % idx)
+            cmd = [exe, "--export", "--format", "pdf", "--size", "page",
+                   "--output", str(tmp_pdf)]
+            if len(pages) > 1:
+                cmd += ["--page-index", str(idx)]
+            cmd.append(str(src))
             try:
-                import pymupdf
-            except Exception:
-                print("ОШИБКА: для PNG/SVG нужен PyMuPDF (pip install pymupdf)", file=sys.stderr)
-                sys.exit(1)
-            # Один PDF из draw.io: векторный, без ограничения размера растрового экспорта
-            # (draw.io PNG-экспорт обрезает большие листы на ~100 МБ битмапа).
-            tmp_pdf = td / "page.pdf"
-            subprocess.run([exe, "--export", "--format", "pdf", "--size", "page",
-                            "--output", str(tmp_pdf), str(src)],
-                           capture_output=True, text=True, timeout=120)
+                proc = subprocess.run(cmd, capture_output=True, text=True,
+                                      encoding="utf-8", errors="replace", timeout=120)
+            except Exception as exc:
+                print("ОШИБКА: не удалось запустить draw.io (%s)" % exc, file=sys.stderr)
+                return False
+            if proc.returncode != 0:
+                print("ОШИБКА: draw.io вернул код %d (%s)\n%s"
+                      % (proc.returncode, src.name, (proc.stderr or proc.stdout or "")[:500]),
+                      file=sys.stderr)
+                return False
             if not wait_file(tmp_pdf):
-                print("ОШИБКА: draw.io не создал PDF", file=sys.stderr)
-                sys.exit(1)
+                print("ОШИБКА: draw.io не создал PDF (%s)\n%s"
+                      % (src.name, (proc.stderr or proc.stdout or "")[:500]), file=sys.stderr)
+                return False
             doc = pymupdf.open(str(tmp_pdf))
+            if not doc:
+                print("ОШИБКА: пустой PDF (%s)" % src.name, file=sys.stderr)
+                return False
             page = doc[0]
+            if not args.allow_missing_font:
+                fonts = page.get_fonts()
+                fonts_text = " ".join(str(f) for f in fonts).lower()
+                if fonts and "opengost" not in fonts_text:
+                    print("ОШИБКА: в PDF не найден шрифт OpenGOST type B (найдены: %s) — "
+                          "установите assets/font/OpenGOSTtypeB-Regular.ttf или используйте "
+                          "--allow-missing-font" % ", ".join(sorted({str(f[3]) for f in fonts if len(f) > 3})),
+                          file=sys.stderr)
+                    doc.close()
+                    return False
             if not args.no_png:
-                try:
-                    from PIL import Image
-                except Exception:
+                if Image is None:
                     print("ОШИБКА: для PNG нужен Pillow (pip install pillow)", file=sys.stderr)
                     doc.close()
-                    sys.exit(1)
-                ew, eh = round(pw * args.scale), round(ph * args.scale)
+                    return False
+                ew, eh = round(pw * scale), round(ph * scale)
                 pix = page.get_pixmap(matrix=pymupdf.Matrix(ew / page.rect.width,
                                                              eh / page.rect.height),
                                       alpha=False)
-                tmp = td / "page.png"
+                tmp = td / ("page-%d.png" % idx)
                 pix.save(str(tmp))
                 im = Image.open(tmp).convert("RGB")
                 out = outdir / "PNG" / (base + ".png")
@@ -132,22 +164,95 @@ def main():
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(svg, encoding="utf-8")
                 print("SVG:", out, "text elements:", svg.count("<text"))
+            if getattr(args, "preview", False):
+                zoom = float(getattr(args, "preview_width", 1200)) / page.rect.width
+                pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+                out = outdir / "PREVIEW" / (base + ".png")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                pix.save(str(out))
+                print("PREVIEW:", out, pix.width, "x", pix.height)
             doc.close()
-    if not args.no_font:
-        candidates = [
-            Path(__file__).resolve().parent.parent / "assets" / "font",
-            Path(__file__).resolve().parent.parent.parent / "engineering-frame" / "assets" / "font",
-            Path(__file__).resolve().parent.parent.parent / "gost-check" / "assets" / "font",
-        ]
-        for d in candidates:
-            if (d / "OpenGOSTtypeB-Regular.ttf").exists():
-                fout = outdir / "font"
-                fout.mkdir(parents=True, exist_ok=True)
-                for fn in ("OpenGOSTtypeB-Regular.ttf", "FONTLOG.txt", "LICENSE.txt"):
-                    if (d / fn).exists():
-                        shutil.copyfile(d / fn, fout / fn)
-                print("FONT:", fout)
-                break
+    return ok
+
+
+def copy_font(outdir):
+    candidates = [
+        Path(__file__).resolve().parent.parent / "assets" / "font",
+        Path(__file__).resolve().parent.parent.parent / "engineering-frame" / "assets" / "font",
+        Path(__file__).resolve().parent.parent.parent / "gost-check" / "assets" / "font",
+    ]
+    for d in candidates:
+        if (d / "OpenGOSTtypeB-Regular.ttf").exists():
+            fout = outdir / "font"
+            if fout.exists() and any(fout.iterdir()):
+                return
+            fout.mkdir(parents=True, exist_ok=True)
+            for fn in ("OpenGOSTtypeB-Regular.ttf", "FONTLOG.txt", "LICENSE.txt"):
+                if (d / fn).exists():
+                    shutil.copyfile(d / fn, fout / fn)
+            print("FONT:", fout)
+            return
+
+
+def main():
+    p = argparse.ArgumentParser(description="Экспорт Draw.io в PNG (300 dpi) и SVG (текст в кривых). "
+                                             "Можно передать папку — экспортируются все *.drawio в ней.")
+    p.add_argument("drawio", help="исходный .drawio или папка с *.drawio")
+    p.add_argument("--outdir", default="gost_result", help="папка результата (PNG/, SVG/, PREVIEW/)")
+    p.add_argument("--drawio-exe", default="", help="путь к draw.io.exe / drawio")
+    p.add_argument("--scale", type=float, default=None,
+                   help="масштаб PNG относительно 100 ед/дюйм; по умолчанию scale = dpi/100")
+    p.add_argument("--dpi", type=int, default=300,
+                   help="DPI PNG (по умолчанию 300; если --scale не задан, задаёт и масштаб)")
+    p.add_argument("--no-png", action="store_true")
+    p.add_argument("--no-svg", action="store_true")
+    p.add_argument("--no-font", action="store_true", help="не копировать font/ в outdir")
+    p.add_argument("--allow-missing-font", action="store_true",
+                   help="разрешить экспорт без установленного шрифта OpenGOST type B")
+    p.add_argument("--preview", action="store_true",
+                   help="дополнительно сохранить PREVIEW/<имя>.png")
+    p.add_argument("--preview-only", action="store_true",
+                   help="ТОЛЬКО уменьшенный PREVIEW/<имя>.png (без PNG/SVG 300 dpi)")
+    p.add_argument("--preview-width", type=int, default=1200,
+                   help="ширина предпросмотра в px (по умолчанию 1200)")
+    args = p.parse_args()
+    if args.preview_only:
+        args.no_png = True
+        args.no_svg = True
+        args.preview = True
+
+    src = Path(args.drawio).resolve()
+    if not src.exists():
+        print("ОШИБКА: файл не найден:", src, file=sys.stderr)
+        sys.exit(1)
+    exe = find_drawio(args.drawio_exe)
+    if not exe:
+        print("ОШИБКА: не найден draw.io CLI (укажите --drawio-exe)", file=sys.stderr)
+        sys.exit(1)
+    if not args.allow_missing_font and not font_installed():
+        print("ОШИБКА: шрифт OpenGOST type B не установлен в системе — draw.io подставит другой "
+              "шрифт. Установите assets/font/OpenGOSTtypeB-Regular.ttf (двойной клик → «Установить») "
+              "или используйте --allow-missing-font.", file=sys.stderr)
+        sys.exit(1)
+    outdir = Path(args.outdir)
+    if src.is_dir():
+        files = sorted(src.glob("*.drawio"))
+        if not files:
+            print("ОШИБКА: в папке нет *.drawio:", src, file=sys.stderr)
+            sys.exit(1)
+        failed = 0
+        for f in files:
+            if not export_one(f, exe, outdir, args):
+                failed += 1
+        if not args.no_font and not args.preview_only:
+            copy_font(outdir)
+        if failed:
+            sys.exit(1)
+        return
+    if not export_one(src, exe, outdir, args):
+        sys.exit(1)
+    if not args.no_font and not args.preview_only:
+        copy_font(outdir)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,12 @@
 Запуск (из папки скилла):
 ```powershell
 python scripts/gost_acceptance.py "Документ.docx" --profile B --type vkr
+python scripts/gost_acceptance.py "Документ.docx" --profile B --type vkr --brief   # только нарушения + сводка
+python scripts/gost_acceptance.py "Документ.docx" --profile B --type nir --json    # машиночитаемо
 python scripts/gost_acceptance.py "Документ.docx" --profile B --type nir --min-pages 40 --max-pages 80
 python scripts/gost_acceptance.py "Документ.docx" --profile A --type dissertation
 ```
+Подписи рисунков/таблиц проверяются с **коротким тире «–»** по ГОСТ 7.32-2017: «Рисунок 8 – Меню», «Таблица 1 – Название» (длинное тире «—» — нарушение). Тест: `python -B scripts/test_gost_acceptance.py`.
 
 Что проверяет:
 - обязательные структурные элементы и элементы введения (типы `dissertation`, `vkr`, `nir`, `generic`);

@@ -2,17 +2,21 @@
 """Самопроверка make_block_scheme.py и check_drawio.py (python -B test_scripts.py)."""
 import sys
 sys.dont_write_bytecode = True
+import base64
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+import urllib.parse
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 GEN = HERE / "make_block_scheme.py"
+ER_GEN = HERE / "make_er_scheme.py"
 CHK = HERE / "check_drawio.py"
 EXAMPLE = SKILL / "assets" / "examples" / "example_flowchart.json"
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
@@ -84,7 +88,7 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(r3.returncode, 0)
         self.assertIn("рамка", r3.stdout.lower())
         # форма 2а (последующий лист)
-        spec["frame"].update({"form": "2a", "sheet": "2"})
+        spec["frame"].update({"form": "2a", "sheet": "2", "total_sheets": "2"})
         sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
         out2 = self.dir / "framed2a.drawio"
         r4 = run([GEN, "--spec", sp, "--output", out2])
@@ -245,8 +249,9 @@ class Tests(unittest.TestCase):
         edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)]
         spec = {
             "name": "Высокая схема", "format": "A3", "orientation": "landscape",
-            "layout": {"row_pitch": 96, "col_pitch": 300},
-            "frame": {"form": "1", "designation": "", "title": "Высокая схема",
+            "layout": {"row_pitch": 88, "col_pitch": 300},
+            "frame": {"form": "1", "designation": "К.Р. 000000 - 01 01 01",
+                      "title": "Высокая схема", "scale": "1:1",
                       "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ"},
             "nodes": nodes, "edges": edges,
         }
@@ -255,7 +260,6 @@ class Tests(unittest.TestCase):
         out = self.dir / "tall.drawio"
         r = run([GEN, "--spec", sp, "--output", out])
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
-        self.assertIn("ВНИМАНИЕ", r.stdout)  # пустое designation
         root = ET.parse(out).getroot()
         geoms = [c.find("mxGeometry") for c in root.iter("mxCell")
                  if c.get("vertex") == "1" and c.get("parent") == "content-layer"]
@@ -268,6 +272,496 @@ class Tests(unittest.TestCase):
         self.assertGreaterEqual(miny, 21 * K - 0.1, "схема пересекает графу 26")
         r2 = self.check(out, "--kind", "block", "--standalone")
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+
+    def test_frame_validator_requires_title_block_fields(self):
+        spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        spec.update({
+            "format": "A3", "orientation": "landscape",
+            "frame": {"form": "1", "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
+                      "scale": "", "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ"},
+        })
+        sp = self.dir / "nofields.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / "nofields.drawio"
+        r = run([GEN, "--spec", sp, "--output", out])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("масштаб", (r.stderr + r.stdout).lower())
+
+    def _write_er(self, spec, name="er.json"):
+        sp = self.dir / name
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / (name + ".drawio")
+        r = run([ER_GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        return out
+
+    def test_er_crowfoot_and_notation_mixing(self):
+        spec = {
+            "name": "ER test", "notation": "crowfoot", "layout": {"columns": 2},
+            "entities": [
+                {"name": "users", "fields": [
+                    {"name": "id", "type": "bigint", "pk": True, "nullable": False},
+                    {"name": "email", "type": "varchar(255)", "nullable": False}]},
+                {"name": "orders", "fields": [
+                    {"name": "id", "type": "bigint", "pk": True},
+                    {"name": "user_id", "type": "bigint", "nullable": False,
+                     "references": {"entity": "users", "field": "id"}}]},
+            ],
+            "relations": [{"from": "users", "to": "orders", "from_card": "1", "to_card": "1..N"}],
+            "legend": {"items": ["PK — первичный ключ", "FK — внешний ключ"]},
+        }
+        out = self._write_er(spec)
+        r = self.check(out, "--kind", "er")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("ошибок нет", r.stdout)
+        root = ET.parse(out).getroot()
+        edges = [c for c in root.iter("mxCell") if c.get("edge") == "1"]
+        self.assertEqual(len(edges), 1)
+        st = edges[0].get("style") or ""
+        self.assertIn("startArrow=ERmandOne", st)
+        self.assertIn("endArrow=ERoneToMany", st)
+
+        # смешение нотаций: одна связь с ER-стрелкой, другая с текстовой подписью
+        spec2 = json.loads(json.dumps(spec))
+        spec2["entities"].append({"name": "logs", "fields": [{"name": "id", "pk": True}]})
+        spec2["relations"].append({"from": "orders", "to": "logs", "from_card": "1", "to_card": "0..N"})
+        out2 = self._write_er(spec2, "er_mix.json")
+        r2 = self.check(out2, "--kind", "er")
+        self.assertEqual(r2.returncode, 0, r2.stdout)
+        tree = ET.parse(out2)
+        edged = [c for c in tree.getroot().iter("mxCell") if c.get("edge") == "1"][-1]
+        edged.set("style", edged.get("style").replace("endArrow=ERzeroToMany", "endArrow=block"))
+        edged.set("value", "1:0..N")
+        bad = self.dir / "er_mix_bad.drawio"
+        tree.write(bad, encoding="utf-8", xml_declaration=True)
+        r3 = self.check(bad, "--kind", "er")
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn("смешение", r3.stdout.lower())
+
+    def test_er_idef1x_and_fk_validation(self):
+        spec = {
+            "notation": "idef1x",
+            "entities": [
+                {"name": "a", "fields": [{"name": "id", "pk": True}]},
+                {"name": "b", "fields": [{"name": "id", "pk": True},
+                                          {"name": "a_id", "references": {"entity": "a", "field": "id"}}]},
+            ],
+            "relations": [{"from": "a", "to": "b", "from_card": "1", "to_card": "0..N"}],
+        }
+        out = self._write_er(spec, "er_idef.json")
+        r = self.check(out, "--kind", "er")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        root = ET.parse(out).getroot()
+        edge = [c for c in root.iter("mxCell") if c.get("edge") == "1"][0]
+        self.assertEqual(edge.get("value"), "1:0..N")
+
+        badspec = json.loads(json.dumps(spec))
+        badspec["entities"][1]["fields"][1]["references"] = {"entity": "a", "field": "nope"}
+        sp = self.dir / "er_bad.json"
+        sp.write_text(json.dumps(badspec, ensure_ascii=False), encoding="utf-8")
+        r2 = run([ER_GEN, "--spec", sp, "--output", self.dir / "er_bad.drawio"])
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn("неизвестное поле", r2.stderr)
+
+    def test_auto_layout_and_legend(self):
+        spec = {
+            "name": "Auto", "legend": {"title": "Условные обозначения", "items": ["— пояснение"]},
+            "nodes": [
+                {"id": "start", "type": "terminator", "text": "Начало", "col": 0, "row": 0},
+                {"id": "p1", "type": "process", "text": "Очень длинный текст операции, который должен переноситься на несколько строк автоматически", "col": 0, "row": 1},
+                {"id": "end", "type": "terminator", "text": "Конец", "col": 0, "row": 2},
+            ],
+            "edges": [{"from": "start", "to": "p1"}, {"from": "p1", "to": "end"}],
+        }
+        # генератор блок-схем, не ER:
+        sp = self.dir / "auto_block.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        outp = self.dir / "auto_block.drawio"
+        r = run([GEN, "--spec", sp, "--output", outp])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        r2 = self.check(outp, "--kind", "block")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        root = ET.parse(outp).getroot()
+        ids = [c.get("id") for c in root.iter("mxCell")]
+        self.assertIn("legend", ids)
+
+
+    # --- контрактные тесты P0 (сжатые/многолистовые, слои, вложенность, ER, связи) ---
+    def _framed_example(self, frame_extra=None, name="framed.json"):
+        spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        spec.update({"format": "A3", "orientation": "landscape"})
+        frame = {"form": "1", "designation": "К.Р. 000000 - 01 01 01",
+                 "title": "Пример схемы", "org": "КФ МГТУ", "scale": "1:1"}
+        if frame_extra:
+            frame.update(frame_extra)
+        spec["frame"] = frame
+        sp = self.dir / name
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / (name + ".drawio")
+        r = run([GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        return out
+
+    def test_compressed_and_multipage(self):
+        root = ET.parse(self.out).getroot()
+        model = root.find(".//mxGraphModel")
+        xml = ET.tostring(model, encoding="unicode")
+        comp = zlib.compressobj(9, zlib.DEFLATED, -15)
+        data = comp.compress(urllib.parse.quote(xml).encode("utf-8")) + comp.flush()
+        b64 = base64.b64encode(data).decode("ascii")
+        p = self.dir / "compressed.drawio"
+        p.write_text('<mxfile host="app.diagrams.net"><diagram id="d" name="P1">%s</diagram></mxfile>'
+                     % b64, encoding="utf-8")
+        r = self.check(p, "--kind", "block")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("ошибок нет", r.stdout)
+        # многолистовой: лист 1 валиден, лист 2 без «Конец»
+        model2 = ET.fromstring(ET.tostring(model))
+        root2 = model2.find("root")
+        for cell in list(root2):
+            if cell.get("id") == "node-end":
+                root2.remove(cell)
+        mx = ET.Element("mxfile")
+        d1 = ET.SubElement(mx, "diagram", {"id": "a", "name": "Норм"})
+        d1.append(ET.fromstring(ET.tostring(model)))
+        d2 = ET.SubElement(mx, "diagram", {"id": "b", "name": "Битая"})
+        d2.append(model2)
+        mp = self.dir / "multi.drawio"
+        ET.ElementTree(mx).write(mp, encoding="utf-8", xml_declaration=True)
+        r2 = self.check(mp, "--kind", "block")
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn("многолистовой", r2.stdout)
+        self.assertIn("[лист 2", r2.stdout)
+        self.assertIn("Конец", r2.stdout)
+
+    def test_frame_renamed_layer_and_single_sheet(self):
+        out = self._framed_example()
+        model = ET.parse(out).getroot().find(".//mxGraphModel")
+        self.assertIn("2023", model.get("gost") or "")
+        r = self.check(out, "--kind", "block", "--standalone", "--brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("❌", r.stdout)
+        tree = ET.parse(out)
+        for c in tree.getroot().iter("mxCell"):
+            if c.get("id") == "frame-layer":
+                c.set("id", "layer-1")
+                c.set("value", "Layer 1")
+            elif c.get("parent") == "frame-layer":
+                c.set("parent", "layer-1")
+        renamed = self.dir / "renamed.drawio"
+        tree.write(renamed, encoding="utf-8", xml_declaration=True)
+        r2 = self.check(renamed, "--kind", "block", "--standalone", "--brief")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertNotIn("❌", r2.stdout)
+        # ГОСТ 2.104-2006: однолистовой по умолчанию без Лист/Листов, 1/1 — отклонение по методичке
+        out2006 = self._framed_example({"gost": "ГОСТ 2.104-2006"}, "framed2006.json")
+        r_ok = self.check(out2006, "--kind", "block", "--standalone", "--brief")
+        self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+        self.assertIn("2006", r_ok.stdout)
+        r_2023 = self.check(out2006, "--kind", "block", "--standalone", "--brief",
+                            "--gost-edition", "2023")
+        self.assertNotEqual(r_2023.returncode, 0)
+        self.assertIn("Листов", r_2023.stdout)
+        out2 = self._framed_example({"gost": "ГОСТ 2.104-2006", "sheet": "1", "total_sheets": "1"},
+                                    "framed11.json")
+        r3 = self.check(out2, "--kind", "block", "--standalone", "--brief")
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+        self.assertIn("методичк", r3.stdout.lower())
+
+    def test_nested_group_geometry_graph26(self):
+        out = self._framed_example()
+        tree = ET.parse(out)
+        root = tree.getroot()
+        rootel = root.find(".//root")
+        K = 100.0 / 25.4
+        grp = ET.Element("mxCell", {"id": "grp-test", "parent": "content-layer",
+                                    "vertex": "1", "style": "group;"})
+        ET.SubElement(grp, "mxGeometry", {"x": str(200 * K), "y": str(200 * K),
+                                          "width": str(50 * K), "height": str(50 * K),
+                                          "as": "geometry"})
+        rootel.append(grp)
+        child = ET.Element("mxCell", {
+            "id": "grp-child", "parent": "grp-test", "vertex": "1",
+            "style": "text;html=0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;",
+            "value": "X"})
+        # абсолютный центр ребёнка — внутри графы 26 (50,10 мм), локальные координаты отрицательные
+        ET.SubElement(child, "mxGeometry",
+                      {"x": str((50 - 200) * K), "y": str((10 - 200) * K),
+                       "width": str(1 * K), "height": str(1 * K), "as": "geometry"})
+        rootel.append(child)
+        p = self.dir / "nested.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r = self.check(p, "--kind", "block", "--standalone", "--brief")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("перекрывает графу 26", r.stdout)
+
+    def test_er_nested_containers_and_common_checks(self):
+        style_tbl = ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;"
+                     "strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;"
+                     "fontSize=17;fontStyle=0;fontColor=#202020;")
+        edge_style = ("rounded=0;orthogonal=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#303030;"
+                      "strokeWidth=1.5;startArrow=none;endArrow=none;exitX=1.0;exitY=0.5;"
+                      "entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;"
+                      "fontColor=#202020;labelBackgroundColor=#FFFFFF;")
+        cells = [
+            '<mxCell id="content-layer" value="Содержимое" parent="0"/>',
+            '<mxCell id="g1" style="group;" vertex="1" parent="content-layer"><mxGeometry x="100" y="100" width="120" height="80" as="geometry"/></mxCell>',
+            '<mxCell id="t1" value="users" style="%s" vertex="1" parent="g1"><mxGeometry x="0" y="0" width="120" height="80" as="geometry"/></mxCell>' % style_tbl,
+            '<mxCell id="g2" style="group;" vertex="1" parent="content-layer"><mxGeometry x="260" y="100" width="120" height="80" as="geometry"/></mxCell>',
+            '<mxCell id="t2" value="orders" style="%s" vertex="1" parent="g2"><mxGeometry x="0" y="0" width="120" height="80" as="geometry"/></mxCell>' % style_tbl,
+            '<mxCell id="rel1" value="1:0..N" style="%s" edge="1" parent="content-layer" source="t1" target="t2">'
+            '<mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-16.5" as="offset"/></mxGeometry></mxCell>' % edge_style,
+        ]
+        xml = ('<mxfile><diagram id="d" name="ER"><mxGraphModel pageWidth="600" pageHeight="400">'
+               '<root><mxCell id="0"/>%s</root></mxGraphModel></diagram></mxfile>' % "".join(cells))
+        p = self.dir / "nested_er.drawio"
+        p.write_text(xml, encoding="utf-8")
+        r = self.check(p, "--kind", "er", "--brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("пересекаются", r.stdout)
+        # удалённый offset → ошибка
+        p2 = self.dir / "nested_er_nooffset.drawio"
+        p2.write_text(xml.replace('<mxPoint x="0" y="-16.5" as="offset"/>', ""), encoding="utf-8")
+        r2 = self.check(p2, "--kind", "er", "--brief")
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn("без смещения", r2.stdout)
+        # диагональная точка маршрута → ошибка
+        diag = ('<Array as="points"><mxPoint x="240" y="60"/><mxPoint x="250" y="140"/></Array>'
+                '<mxPoint x="0" y="-16.5" as="offset"/>')
+        p3 = self.dir / "nested_er_diag.drawio"
+        p3.write_text(xml.replace('<mxPoint x="0" y="-16.5" as="offset"/>', diag), encoding="utf-8")
+        r3 = self.check(p3, "--kind", "er", "--brief")
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn("диагональный", r3.stdout)
+
+    def test_block_disconnected_and_crossing(self):
+        tree = ET.parse(self.out)
+        root = tree.getroot()
+        rootel = root.find(".//root")
+        iso = ET.Element("mxCell", {
+            "id": "node-iso", "parent": "content-layer", "vertex": "1",
+            "value": "Изолированный",
+            "style": ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;"
+                      "verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;fillColor=#F2F2F2;"
+                      "fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;")})
+        ET.SubElement(iso, "mxGeometry", {"x": "900", "y": "900", "width": "280",
+                                          "height": "76", "as": "geometry"})
+        rootel.append(iso)
+        p = self.dir / "disconnected.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r = self.check(p, "--kind", "block", "--brief")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("не связан со схемой", r.stdout)
+
+        # линия сквозь чужой блок: добавим связь start→end с точкой внутри node-save
+        tree2 = ET.parse(self.out)
+        root2 = tree2.getroot()
+        cells = {c.get("id"): c for c in root2.iter("mxCell")}
+        gs = cells["node-save"].find("mxGeometry")
+        sx, sy = float(gs.get("x")), float(gs.get("y"))
+        sw, sh = float(gs.get("width")), float(gs.get("height"))
+        gi = cells["node-input"].find("mxGeometry")
+        istart_y = float(gi.get("y")) + float(gi.get("height")) / 2.0
+        edge = ET.fromstring(
+            '<mxCell id="edge-cross" parent="content-layer" edge="1" source="node-start" target="node-end" '
+            'style="rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;'
+            'endArrow=block;endSize=11;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;'
+            'fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;">'
+            '<mxGeometry relative="1" as="geometry"><Array as="points">'
+            '<mxPoint x="%f" y="%f"/><mxPoint x="%f" y="%f"/></Array></mxGeometry></mxCell>'
+            % (sx + sw / 2.0, istart_y, sx + sw / 2.0, sy + sh / 2.0))
+        root2.find(".//root").append(edge)
+        p2 = self.dir / "cross_block.drawio"
+        tree2.write(p2, encoding="utf-8", xml_declaration=True)
+        r2 = self.check(p2, "--kind", "block", "--brief")
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn("пересекает блок", r2.stdout)
+
+    def test_connector_pairs_connectivity(self):
+        spec = {
+            "name": "Пара соединителей",
+            "nodes": [
+                {"id": "start", "type": "terminator", "text": "Начало", "col": 0, "row": 0},
+                {"id": "step1", "type": "process", "text": "Шаг 1", "col": 0, "row": 1},
+                {"id": "c1", "type": "connector", "text": "1", "col": 0, "row": 2},
+                {"id": "c2", "type": "connector", "text": "1", "col": 1, "row": 0},
+                {"id": "step2", "type": "process", "text": "Шаг 2", "col": 1, "row": 1},
+                {"id": "end", "type": "terminator", "text": "Конец", "col": 1, "row": 2},
+            ],
+            "edges": [
+                {"from": "start", "to": "step1"},
+                {"from": "step1", "to": "c1"},
+                {"from": "c2", "to": "step2"},
+                {"from": "step2", "to": "end"},
+            ],
+        }
+        sp = self.dir / "conn.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        outp = self.dir / "conn.drawio"
+        r = run([GEN, "--spec", sp, "--output", outp])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        r2 = self.check(outp, "--kind", "block", "--brief")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertNotIn("не связан", r2.stdout)
+        tree = ET.parse(outp)
+        rootel = tree.getroot().find(".//root")
+        for cell in list(rootel):
+            if cell.get("edge") == "1" and cell.get("source") == "node-c2":
+                rootel.remove(cell)
+        bad = self.dir / "conn_bad.drawio"
+        tree.write(bad, encoding="utf-8", xml_declaration=True)
+        r3 = self.check(bad, "--kind", "block", "--brief")
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn("не имеет продолжения", r3.stdout)
+
+    def test_font_size_18mm_allowed_type_b(self):
+        tree = ET.parse(self.out)
+        for c in tree.getroot().iter("mxCell"):
+            if c.get("id") == "node-save":
+                c.set("style", (c.get("style") or "").replace("fontSize=23", "fontSize=12"))
+        p = self.dir / "font12.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r = self.check(p, "--kind", "block", "--brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("1,8", r.stdout)
+        self.assertNotIn("❌", r.stdout)
+
+    def test_single_layer_content_overlapping_graph26(self):
+        out = self._framed_example()
+        tree = ET.parse(out)
+        root = tree.getroot()
+        rootel = root.find(".//root")
+        for c in list(rootel):
+            if c.get("id") in ("frame-layer", "content-layer"):
+                rootel.remove(c)
+        layer = ET.Element("mxCell", {"id": "layer-1", "value": "Layer 1", "parent": "0"})
+        rootel.insert(1, layer)
+        for c in rootel:
+            if c.get("parent") in ("frame-layer", "content-layer"):
+                c.set("parent", "layer-1")
+        K = 100.0 / 25.4
+        block = ET.Element("mxCell", {
+            "id": "overlap-block", "parent": "layer-1", "vertex": "1", "value": "Блок",
+            "style": ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;"
+                      "strokeColor=#5E5E5E;fillColor=#F2F2F2;fontFamily=OpenGOST type B;"
+                      "fontSize=17;fontStyle=0;fontColor=#202020;")})
+        ET.SubElement(block, "mxGeometry", {"x": str(25 * K), "y": str(6 * K),
+                                            "width": "60", "height": "25", "as": "geometry"})
+        rootel.append(block)
+        p = self.dir / "single_layer.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r = self.check(p, "--kind", "block", "--standalone", "--brief")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("перекрывает графу 26", r.stdout)
+        self.assertIn("overlap-block", r.stdout)
+
+    def test_fail_on_gost_for_style_only(self):
+        tree = ET.parse(self.out)
+        for c in tree.getroot().iter("mxCell"):
+            if c.get("id") == "node-save":
+                c.set("style", (c.get("style") or "").replace("fontStyle=0", "fontStyle=2"))
+        p = self.dir / "style_only.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r_any = self.check(p, "--kind", "block", "--brief")
+        self.assertNotEqual(r_any.returncode, 0)
+        r_gost = self.check(p, "--kind", "block", "--brief", "--fail-on", "gost")
+        self.assertEqual(r_gost.returncode, 0, r_gost.stdout + r_gost.stderr)
+        r_json = self.check(p, "--kind", "block", "--json", "--fail-on", "gost")
+        self.assertEqual(r_json.returncode, 0, r_json.stdout + r_json.stderr)
+        data = json.loads(r_json.stdout)
+        self.assertTrue(data["gost_ok"])
+
+    def test_full_form_editions_and_2006_total_only(self):
+        # 2006, форма 1: «Лист» пуст, «Листов 1» — допустимо (графа 8 необязательна, но заполнена)
+        spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        spec.update({"format": "A3", "orientation": "landscape",
+                     "frame": {"form": "1", "gost": "ГОСТ 2.104-2006",
+                               "designation": "К.Р. 000000 - 01 01 01",
+                               "title": "Схема", "org": "КФ МГТУ", "scale": "1:1"}})
+        sp = self.dir / "f2006.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / "f2006.drawio"
+        r = run([GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        tree = ET.parse(out)
+        K = 100.0 / 25.4
+        rootel = tree.getroot().find(".//root")
+        # вставляем «1» в поле «Листов» (x0+168..x0+185, y0+35..y0+40; y0=297-10-55=232)
+        x0 = 420.0 - 5.0 - 185.0
+        cell = ET.Element("mxCell", {"id": "total-sheets", "parent": "frame-layer", "vertex": "1",
+                                     "value": "1",
+                                     "style": "text;html=0;align=center;verticalAlign=middle;fontFamily=OpenGOST type B;"
+                                              "fontSize=16.67;fontStyle=0;fontColor=#000000;"})
+        ET.SubElement(cell, "mxGeometry", {"x": str((x0 + 168) * K), "y": str((232 + 35) * K),
+                                           "width": str(17 * K), "height": str(5 * K), "as": "geometry"})
+        rootel.append(cell)
+        out2 = self.dir / "f2006_total1.drawio"
+        tree.write(out2, encoding="utf-8", xml_declaration=True)
+        r2 = self.check(out2, "--kind", "block", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        # 2023 форма 2а: валидатор принимает (Вер.+Лист) и портретный 2023
+        spec2 = json.loads(json.dumps(spec))
+        spec2["frame"] = {"form": "2a", "gost": "ГОСТ Р 2.104-2023", "sheet": "2",
+                          "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
+                          "org": "КФ МГТУ", "scale": "1:1"}
+        sp2 = self.dir / "f2a.json"
+        sp2.write_text(json.dumps(spec2, ensure_ascii=False), encoding="utf-8")
+        out3 = self.dir / "f2a.drawio"
+        r3 = run([GEN, "--spec", sp2, "--output", out3])
+        self.assertEqual(r3.returncode, 0, r3.stderr + r3.stdout)
+        r4 = self.check(out3, "--kind", "block", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        spec3 = json.loads(json.dumps(spec))
+        spec3["orientation"] = "portrait"
+        spec3["frame"] = {"form": "1", "gost": "ГОСТ Р 2.104-2023",
+                          "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
+                          "org": "КФ МГТУ", "scale": "1:1"}
+        sp3 = self.dir / "fport.json"
+        sp3.write_text(json.dumps(spec3, ensure_ascii=False), encoding="utf-8")
+        out4 = self.dir / "fport.drawio"
+        r5 = run([GEN, "--spec", sp3, "--output", out4])
+        self.assertEqual(r5.returncode, 0, r5.stderr + r5.stdout)
+        r6 = self.check(out4, "--kind", "block", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r6.returncode, 0, r6.stdout + r6.stderr)
+
+    def test_er_generator_semantic_rules(self):
+        def base_spec():
+            return {
+                "notation": "crowfoot",
+                "entities": [
+                    {"name": "users", "fields": [
+                        {"name": "id", "type": "bigint", "pk": True},
+                        {"name": "name", "type": "text"}]},
+                    {"name": "orders", "fields": [
+                        {"name": "id", "type": "bigint", "pk": True},
+                        {"name": "user_id", "type": "bigint", "nullable": False,
+                         "references": {"entity": "users", "field": "id"}}]},
+                ],
+                "relations": [{"from": "users", "to": "orders",
+                               "from_card": "1", "to_card": "1..N"}],
+            }
+
+        def check_bad(mut, frag):
+            spec = base_spec()
+            mut(spec)
+            sp = self.dir / ("er_bad_%d.json" % abs(hash(frag)))
+            sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+            r = run([ER_GEN, "--spec", sp, "--output", self.dir / ("er_bad_%d.drawio" % abs(hash(frag)))])
+            self.assertNotEqual(r.returncode, 0, frag)
+            self.assertIn(frag, r.stderr + r.stdout)
+
+        check_bad(lambda s: s["relations"][0].update({"from_card": "0..N", "to_card": "0..N"}),
+                  "M:N")
+        check_bad(lambda s: s["entities"][0]["fields"][0].update({"nullable": True}),
+                  "PK-поле не может быть nullable")
+        check_bad(lambda s: s["entities"][1]["fields"][1].update(
+            {"references": {"entity": "users", "field": "name"}}),
+            "PK или UNIQUE")
+        check_bad(lambda s: s["relations"][0].update({"to_card": "0..N"}),
+                  "NOT NULL")
+        check_bad(lambda s: (s["entities"][1]["fields"][1].update({"nullable": True}),
+                             s["relations"][0].update({"to_card": "0..1"})),
+                  "UNIQUE")
 
 
 if __name__ == "__main__":

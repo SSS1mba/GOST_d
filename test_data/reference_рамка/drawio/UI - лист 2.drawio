@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" type="device" compressed="false">
   <diagram id="gost-frame" name="Рамка A3 ландшафт форма 2a">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1653.54" pageHeight="1169.29" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1653.54" pageHeight="1169.29" background="#FFFFFF" math="0" shadow="0" gost="ГОСТ 2.104-2006">
       <root>
         <mxCell id="0" />
         <mxCell id="frame-layer" value="Рамка" parent="0" />
@@ -75,34 +75,34 @@
             <mxPoint x="1633.858" y="1110.236" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="text-14" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Изм.">
+        <mxCell id="text-14" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="Изм.">
           <mxGeometry x="905.512" y="1128.346" width="27.559" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-15" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Лист">
+        <mxCell id="text-15" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="Лист">
           <mxGeometry x="933.071" y="1128.346" width="39.370" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-16" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="№ докум.">
+        <mxCell id="text-16" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="№ докум.">
           <mxGeometry x="972.441" y="1128.346" width="90.551" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-17" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Подп.">
+        <mxCell id="text-17" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="Подп.">
           <mxGeometry x="1062.992" y="1128.346" width="59.055" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-18" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Дата">
+        <mxCell id="text-18" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="Дата">
           <mxGeometry x="1122.047" y="1128.346" width="39.370" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-19" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=43.47;fontColor=#000000;fontStyle=2;" value="К.Р. 24КИ09026 - 01 98 02">
+        <mxCell id="text-19" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=43.47;fontColor=#000000;fontStyle=0;" value="К.Р. 24КИ09026 - 01 98 02">
           <mxGeometry x="1161.417" y="1082.087" width="433.071" height="59.055" as="geometry" />
         </mxCell>
-        <mxCell id="text-20" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=2;" value="Лист">
+        <mxCell id="text-20" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=16.67;fontColor=#000000;fontStyle=0;" value="Лист">
           <mxGeometry x="1594.488" y="1088.976" width="39.370" height="19.685" as="geometry" />
         </mxCell>
-        <mxCell id="text-21" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23.47;fontColor=#000000;fontStyle=2;" value="2">
+        <mxCell id="text-21" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=23.47;fontColor=#000000;fontStyle=0;" value="2">
           <mxGeometry x="1594.488" y="1106.496" width="39.370" height="39.370" as="geometry" />
         </mxCell>
-        <mxCell id="text-22" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=2;rotation=180;" value="К.Р. 24КИ09026 - 01">
+        <mxCell id="text-22" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=0;rotation=180;" value="К.Р. 24КИ09026 - 01">
           <mxGeometry x="86.614" y="56.539" width="259.843" height="23.622" as="geometry" />
         </mxCell>
-        <mxCell id="text-23" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=2;rotation=180;" value="98 02">
+        <mxCell id="text-23" parent="frame-layer" vertex="1" style="text;html=0;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;spacing=0;resizable=0;movable=0;fontFamily=OpenGOST type B;fontSize=33.47;fontColor=#000000;fontStyle=0;rotation=180;" value="98 02">
           <mxGeometry x="86.614" y="25.745" width="259.843" height="23.622" as="geometry" />
         </mxCell>
       </root>
