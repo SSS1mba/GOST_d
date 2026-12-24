@@ -47,6 +47,15 @@ HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent
 FONT = "OpenGOST type B"
 FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
+FONT_FILES = {
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
+    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
+    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
+    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
+    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
+    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
+    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+}
 OWN_FONT = SKILL_DIR / "assets" / "font" / FONT_FILE
 ENGINEERING_FONT = SKILL_DIR.parent / "engineering-frame" / "assets" / "font" / FONT_FILE
 
@@ -71,7 +80,8 @@ def _font_metrics():
     global _FONT_CACHE
     if _FONT_CACHE is None:
         _FONT_CACHE = {}
-        for p in (OWN_FONT, ENGINEERING_FONT):
+        chosen = SKILL_DIR / "assets" / "font" / FONT_FILES.get(FONT, FONT_FILE)
+        for p in (chosen, OWN_FONT, ENGINEERING_FONT):
             if TTFont and p.exists():
                 try:
                     f = TTFont(str(p))
@@ -299,10 +309,10 @@ def build_drawio(spec, out_path):
     notation, entities, order, relations, layout, columns = validate_spec(spec)
     layout_entities(entities, order, layout, columns)
 
+    minx = min(e["x"] for e in entities.values())
+    miny = min(e["y"] for e in entities.values())
     maxx = max(e["x"] + e["w"] for e in entities.values())
     maxy = max(e["y"] + e["h"] for e in entities.values())
-    page_w = maxx + 24.0
-    page_h = maxy + 24.0
 
     legend = spec.get("legend")
     legend_data = None
@@ -321,24 +331,99 @@ def build_drawio(spec, out_path):
                 "text": "\n".join(texts),
                 "w": max(220.0, math.ceil(max_lw + 30)),
                 "h": math.ceil(len(texts) * FS_FIELD * 1.35 + 24),
-                "x": 24.0,
+                "x": minx,
                 "y": maxy + 36.0,
             }
+
+    frame_spec = spec.get("frame")
+    frame_cells = []
+    framed = isinstance(frame_spec, dict) and frame_spec.get("enabled", True)
+    meta_gost = ""
+    meta_style = ""
+    if framed:
+        try:
+            import make_block_scheme as mbs
+        except Exception as exc:
+            raise SpecError("для рамки нужен make_block_scheme.py рядом: %s" % exc)
+        fmt = spec.get("format", "A4")
+        orientation = spec.get("orientation", "landscape")
+        if "format" in frame_spec:
+            fmt = frame_spec["format"]
+        if "orientation" in frame_spec:
+            orientation = frame_spec["orientation"]
+        if fmt not in ("A4", "A3", "A2", "A1", "A0"):
+            raise SpecError("формат %r не поддерживается (A4…A0)" % fmt)
+        if orientation not in ("portrait", "landscape"):
+            raise SpecError("orientation=%r недопустима (portrait|landscape)" % orientation)
+        mbs.FONT = FONT
+        mbs._FONT_CACHE = None
+        try:
+            frame_cells, w_mm, h_mm, title_h = mbs.build_frame_layer(
+                frame_spec, fmt, orientation)
+        except Exception as exc:
+            raise SpecError(str(exc))
+        form = str(frame_spec.get("form", "1"))
+        frame_style = str(frame_spec.get("frame_style", frame_spec.get("style", "full")))
+        full = frame_style == "full"
+        K = mbs.K
+        portrait_band = fmt != "A4" and h_mm > w_mm
+        band_h = 7.0 if form == "1" else 14.0
+        left_edge = (20.0 if fmt == "A4" else 32.0) if full else 20.0
+        right_edge = w_mm - 5.0 - ((14.0 if full else band_h) if portrait_band else 0.0)
+        sx0, sy0 = (left_edge + 4.0) * K, (5.0 + (14.0 if full else band_h) + 4.0) * K
+        sx1 = (right_edge - 4.0) * K
+        reserve = 5.0 + title_h + (8.0 if (form == "1" and full) else 0.0)
+        sy1 = (h_mm - 5.0 - reserve - 4.0) * K
+        bx0, by0, bx1, by1 = minx, miny, maxx, maxy
+        if legend_data:
+            bx0 = min(bx0, legend_data["x"])
+            by0 = min(by0, legend_data["y"])
+            bx1 = max(bx1, legend_data["x"] + legend_data["w"])
+            by1 = max(by1, legend_data["y"] + legend_data["h"])
+        bw, bh = bx1 - bx0, by1 - by0
+        if bw > sx1 - sx0 or bh > sy1 - sy0:
+            raise SpecError(
+                "ER-схема (%.1f×%.1f px) не помещается в свободную область листа %s %s "
+                "(%.1f×%.1f px); увеличьте формат, уменьшите columns или шрифт/тексты полей"
+                % (bw, bh, fmt, orientation, sx1 - sx0, sy1 - sy0))
+        dx = sx0 + (sx1 - sx0 - bw) / 2.0 - bx0
+        dy = sy0 + (sy1 - sy0 - bh) / 2.0 - by0
+        for e in entities.values():
+            e["x"] += dx
+            e["y"] += dy
+        if legend_data:
+            legend_data["x"] += dx
+            legend_data["y"] += dy
+        page_w, page_h = w_mm * K, h_mm * K
+        meta_gost = str(frame_spec.get("gost", "ГОСТ Р 2.104-2023"))
+        meta_style = frame_style
+    else:
+        page_w = maxx + 24.0
+        page_h = maxy + 24.0
+        if legend_data:
             page_w = max(page_w, legend_data["x"] + legend_data["w"] + 24.0)
             page_h = max(page_h, legend_data["y"] + legend_data["h"] + 24.0)
 
     mxfile = ET.Element("mxfile", {"host": "app.diagrams.net", "type": "device", "compressed": "false"})
     diagram = ET.SubElement(mxfile, "diagram", {"id": "gost-er-scheme",
                                                 "name": str(spec.get("name", "ER-схема"))})
-    model = ET.SubElement(diagram, "mxGraphModel", {
+    model_attrs = {
         "dx": "1000", "dy": "800", "grid": "1", "gridSize": "10", "guides": "1",
         "tooltips": "1", "connect": "1", "arrows": "1", "fold": "1", "page": "1",
         "pageScale": "1", "pageWidth": "%.2f" % page_w, "pageHeight": "%.2f" % page_h,
         "background": "#FFFFFF", "math": "0", "shadow": "0",
-    })
+    }
+    if framed:
+        model_attrs["gost"] = meta_gost
+        model_attrs["frameStyle"] = meta_style
+    model = ET.SubElement(diagram, "mxGraphModel", model_attrs)
     root = ET.SubElement(model, "root")
     ET.SubElement(root, "mxCell", {"id": "0"})
+    if frame_cells:
+        ET.SubElement(root, "mxCell", {"id": "frame-layer", "value": "Рамка", "parent": "0"})
     ET.SubElement(root, "mxCell", {"id": "content-layer", "value": "Содержимое", "parent": "0"})
+    for c in frame_cells:
+        root.append(c)
 
     base_style = ("fontFamily=%s;fontSize=%d;fontStyle=0;fontColor=%s;"
                   % (FONT, FS_HEAD, TEXT_COLOR))
@@ -437,11 +522,38 @@ def build_drawio(spec, out_path):
     return out, len(order), len(relations), notation, page_w, page_h
 
 
+def auto_validate(path, standalone=False):
+    try:
+        import check_drawio as _cd
+    except Exception as exc:
+        print("ВНИМАНИЕ: check_drawio.py не найден рядом (%s) — проверьте валидатором вручную" % exc)
+        return True
+    v = _cd.Validator(path, "er", standalone, FONT, False, "auto", "any")
+    v.runs()
+    print("Валидатор: ошибок %d, предупреждений %d." % (len(v.errors), len(v.warnings)))
+    for e in v.errors[:12]:
+        print("  ❌", e)
+    for w in v.warnings[:12]:
+        print("  ⚠️", w)
+    if len(v.errors) > 12:
+        print("  … ещё ошибок: %d" % (len(v.errors) - 12))
+    return not v.errors
+
+
 def main():
+    global FONT, _FONT_CACHE
     p = argparse.ArgumentParser(description="Генератор ER-схем БД по ГОСТ-графике (Crow's Foot / IDEF1X-подписи)")
     p.add_argument("--spec", required=True, help="JSON-описание ER-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
+    p.add_argument("--font-family", default="",
+                   help="семейство шрифта из assets/font/README.md (по умолчанию OpenGOST type B)")
     args = p.parse_args()
+    if args.font_family:
+        if args.font_family not in FONT_FILES:
+            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по OpenGOST type B; "
+                  "список семейств см. assets/font/README.md" % args.font_family)
+        FONT = args.font_family
+        _FONT_CACHE = None
     try:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
         out, ne, nr, notation, pw, ph = build_drawio(spec, args.output)
@@ -451,6 +563,11 @@ def main():
     print("Создано: %s" % out)
     print("Сущностей: %d, связей: %d; нотация: %s; лист %.1f×%.1f px"
           % (ne, nr, notation, pw, ph))
+    if not auto_validate(out, standalone=bool(isinstance(spec.get("frame"), dict)
+                                              and spec.get("frame", {}).get("enabled", True))):
+        print("ОШИБКА: результат не прошёл валидатор check_drawio.py — исправьте спеку; "
+              "визуальная проверка обязательна после чистого валидатора.", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Проверка окружения для скиллов gost-check / gost-drawings / engineering-frame.
 
+Проверяет пакеты, draw.io, соседние скиллы и шрифты:
+- наличие шрифтов в assets/font и в системе;
+- что «наклонный» шрифт действительно наклонный — по геометрии контуров, а не по имени.
 Запуск: python -B check_env.py
 Код возврата 0 — всё обязательное на месте; 1 — чего-то не хватает.
 """
 import importlib
+import math
 import os
 import shutil
 import sys
@@ -12,6 +16,66 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKILLS = HERE.parent.parent
+FONT_DIR = HERE.parent / "assets" / "font"
+
+# файл в assets/font -> (семейство, тип, начертание, обязателен ли в ОС)
+FONT_SPECS = {
+    "OpenGOSTtypeB-Regular.ttf": ("OpenGOST type B", "Б", "прямое", True),
+    "OpenGOSTtypeA-Regular.ttf": ("OpenGOST type A", "А", "прямое", False),
+    "GOST2.304-81TypeA-Regular.ttf": ("GOST 2.304-81", "А", "прямое", False),
+    "GOST2.304-81TypeA-Slanted.ttf": ("GOST 2.304-81", "А", "наклонное", False),
+    "GOST2.304-81TypeB-Slanted.ttf": ("GOST 2.304-81 Type B Slanted", "Б", "наклонное (производное)", False),
+    "GOST2304TypeASlanted-Regular.ttf": ("GOST2304TypeASlanted", "А", "наклонное (алиас без пробелов)", False),
+    "GOST2304TypeBSlanted-Regular.ttf": ("GOST2304TypeBSlanted", "Б", "наклонное (производное, алиас)", False),
+}
+
+
+def font_slant_deg(path):
+    """Наклон по контурам глифов (градусы от вертикали), не по имени файла."""
+    try:
+        from fontTools.ttLib import TTFont
+    except Exception:
+        return None
+    try:
+        f = TTFont(str(path))
+        glyf = f["glyf"]
+        cmap = f.getBestCmap()
+        slopes = []
+        for cp in (0x48, 0x49, 0x41D, 0x41F, 0x42, 0x415):  # H I Н П В А
+            gn = cmap.get(cp)
+            if not gn:
+                continue
+            try:
+                coords, _ends, _flags = glyf[gn].getCoordinates(glyf)
+            except Exception:
+                continue
+            if len(coords) < 4:
+                continue
+            xs = [p[0] for p in coords]
+            ys = [p[1] for p in coords]
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            den = sum((y - my) ** 2 for y in ys)
+            if den <= 0:
+                continue
+            num = sum((y - my) * (x - mx) for x, y in coords)
+            slopes.append(num / den)
+        if not slopes:
+            return None
+        slopes.sort()
+        med = slopes[len(slopes) // 2]
+        return math.degrees(math.atan(med))
+    except Exception:
+        return None
+
+
+def font_names(path):
+    try:
+        from fontTools.ttLib import TTFont
+        f = TTFont(str(path))
+        return (f["name"].getDebugName(1) or "", f["name"].getDebugName(2) or "",
+                f["name"].getDebugName(4) or "")
+    except Exception:
+        return ("", "", "")
 
 
 def check(name, ok, detail="", required=True, fail_detail=None):
@@ -19,6 +83,17 @@ def check(name, ok, detail="", required=True, fail_detail=None):
     text = detail if ok else (fail_detail or detail)
     print("[%s] %s%s" % (mark, name, (": " + text) if text else ""))
     return ok or not required
+
+
+def system_font_candidates(filename):
+    home = Path.home()
+    return [
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / filename,
+        home / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" / filename,
+        home / ".local" / "share" / "fonts" / filename,
+        home / ".fonts" / filename,
+        Path("/usr/share/fonts/truetype/gost") / filename,
+    ]
 
 
 def main():
@@ -42,16 +117,54 @@ def main():
     ok &= check("draw.io CLI", bool(drawio), drawio or "", required=True,
                 fail_detail="установите draw.io Desktop")
 
-    home = Path.home()
-    font_cands = [
-        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / ".local" / "share" / "fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / ".fonts" / "OpenGOSTtypeB-Regular.ttf",
-    ]
-    font_ok = any(p.exists() for p in font_cands)
-    ok &= check("Шрифт OpenGOST type B установлен", font_ok, "OpenGOSTtypeB-Regular.ttf", required=True,
-                fail_detail="установите assets/font/OpenGOSTtypeB-Regular.ttf")
+    # ---- встроенные шрифты: наличие, семья, геометрия наклона ----
+    for fn, (family, typ, style, _req) in FONT_SPECS.items():
+        p = FONT_DIR / fn
+        present = p.exists()
+        ok &= check("Встроенный шрифт %s" % fn, present,
+                    "%s (тип %s, %s)" % (family, typ, style), required=True,
+                    fail_detail="файл отсутствует в assets/font — шрифты идут комплектом")
+        if present:
+            geom = font_slant_deg(p)
+            fam, sub, full = font_names(p)
+            if geom is None:
+                print("     наклон: неизвестен (нет fontTools/не удалось прочитать контуры)")
+            else:
+                want_slanted = "наклон" in style
+                truly = abs(geom) >= 4.0
+                label = "наклонный" if truly else "прямой"
+                if want_slanted and not truly:
+                    ok &= check("  проверка наклона %s" % fn, False,
+                                "геометрия контуров: %.1f° — прямолинейный, хотя помечен как наклонный"
+                                % geom, required=True)
+                else:
+                    print("     наклон по контурам: %.1f° (%s); name=%r/%r/%r"
+                          % (geom, label, fam, sub, full))
+                    if family and fam and family not in fam:
+                        print("     ВНИМАНИЕ: ожидалось семейство %r, в TTF %r" % (family, fam))
+
+    # ---- установленные в системе шрифты ----
+    default_file = "OpenGOSTtypeB-Regular.ttf"
+    default_installed = any(p.exists() for p in system_font_candidates(default_file))
+    ok &= check("Шрифт OpenGOST type B установлен в ОС", default_installed,
+                default_file, required=True,
+                fail_detail="запустите: python -B scripts/install_fonts.py (или установите "
+                            "assets/font/OpenGOSTtypeB-Regular.ttf вручную)")
+    # наклонные шрифты в системе: проверяем именно геометрию установленного файла
+    for fn in ("GOST2.304-81TypeA-Slanted.ttf", "GOST2.304-81TypeB-Slanted.ttf",
+               "GOST2304TypeASlanted-Regular.ttf", "GOST2304TypeBSlanted-Regular.ttf"):
+        found = [p for p in system_font_candidates(fn) if p.exists()]
+        if not found:
+            print("[INFO] Наклонный шрифт %s в ОС не установлен — при выборе наклонного начертания "
+                  "установите его из assets/font" % fn)
+            continue
+        geom = font_slant_deg(found[0])
+        if geom is None:
+            print("[WARN] %s установлен, но проверить наклон контуров не удалось" % fn)
+        else:
+            ok &= check("Установленный наклонный %s" % fn, abs(geom) >= 4.0,
+                        "наклон по контурам %.1f°" % geom, required=True,
+                        fail_detail="файл в системе прямой (%.1f°) — переустановите из assets/font" % geom)
 
     for name in ("gost-check", "gost-drawings", "engineering-frame"):
         ok &= check("Скилл %s" % name, (SKILLS / name / "SKILL.md").exists(),

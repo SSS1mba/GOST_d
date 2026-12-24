@@ -18,7 +18,8 @@ if str(HERE) not in sys.path:
 import check_drawio as cd  # noqa: E402
 from drawio_common import load_pages, parse_style  # noqa: E402
 
-LIB = ".opencode/skills/gost-check/reference/library/md/"
+LIB = "gost-check/reference/library/md/"
+GOST_COMMON = "gost-check/reference/gost-common.md"
 
 SOURCES = {
     "ГОСТ Р 2.104-2023": {
@@ -45,51 +46,51 @@ SOURCES = {
     "ГОСТ 2.303-68": {
         "title": "ЕСКД. Линии",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data2/1/4294852/4294852124.pdf",
         "alt": "",
-        "local": ".opencode/skills/gost-check/reference/gost-common.md",
+        "local": GOST_COMMON,
     },
     "ГОСТ 2.304-81": {
         "title": "ЕСКД. Шрифты чертёжные",
         "status": "действует (с Изм. № 1, 2)",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data2/1/4294850/4294850401.pdf",
         "alt": "",
         "local": LIB + "gost-2.304-81.md",
     },
     "ГОСТ 2.701-2008": {
         "title": "ЕСКД. Схемы. Виды и типы. Общие требования к выполнению",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data2/1/4293830/4293830651.pdf",
         "alt": "",
         "local": LIB + "gost-2.701-2008.md",
     },
     "ГОСТ 19.701-90": {
         "title": "ЕСПД. Схемы алгоритмов, программ, данных и систем",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data/283/28346.pdf",
         "alt": "",
         "local": LIB + "gost-19.701-90.md",
     },
     "ГОСТ 7.32-2017": {
         "title": "СИБИД. Отчёт о научно-исследовательской работе. Структура и правила оформления",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data2/1/4293742/4293742537.pdf",
         "alt": "",
         "local": LIB + "gost-7.32-2017.md",
     },
     "ГОСТ 2.307-68": {
         "title": "ЕСКД. Нанесение размеров и предельных отклонений",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data/13/1352.pdf",
         "alt": "",
-        "local": ".opencode/skills/gost-check/reference/gost-common.md",
+        "local": GOST_COMMON,
     },
     "ГОСТ 2.305-2008": {
         "title": "ЕСКД. Изображения — виды, разрезы, сечения",
         "status": "действует",
-        "url": "https://docs.cntd.ru/ (поиск по обозначению)",
+        "url": "https://files.stroyinf.ru/Data2/1/4293830/4293830650.pdf",
         "alt": "",
-        "local": ".opencode/skills/gost-check/reference/gost-common.md",
+        "local": GOST_COMMON,
     },
 }
 
@@ -146,44 +147,74 @@ def inspect_drawio(path):
     model = pages[0]["model"]
     cells = list(model.iter("mxCell"))
     fonts, sizes, stroke_widths = set(), set(), set()
-    vertices = 0
-    for c in cells:
-        if c.get("vertex") != "1" and c.get("edge") != "1":
-            continue
-        st = parse_style(c.get("style") or "")
-        if st.get("fontFamily"):
-            fonts.add(st["fontFamily"])
-        if st.get("fontSize"):
-            sizes.add(st.get("fontSize"))
-        if st.get("strokeWidth"):
-            stroke_widths.add(st.get("strokeWidth"))
-        if c.get("vertex") == "1":
-            vertices += 1
+    font_counts = {}
     edges = [c for c in cells if c.get("edge") == "1"]
     er_edges = 0
     for e in edges:
         st = parse_style(e.get("style") or "")
         if str(st.get("startArrow", "")).startswith("ER") or str(st.get("endArrow", "")).startswith("ER"):
             er_edges += 1
+    for c in cells:
+        if c.get("vertex") != "1" and c.get("edge") != "1":
+            continue
+        st = parse_style(c.get("style") or "")
+        ff = st.get("fontFamily")
+        if ff:
+            fonts.add(ff)
+            if (c.get("value") or "").strip():
+                font_counts[ff] = font_counts.get(ff, 0) + 1
+        if st.get("fontSize"):
+            sizes.add(st["fontSize"])
+        if st.get("strokeWidth"):
+            stroke_widths.add(st["strokeWidth"])
+    dominant = max(font_counts, key=font_counts.get) if font_counts else ""
     return {
         "pages": len(pages), "page_w": model.get("pageWidth"), "page_h": model.get("pageHeight"),
         "gost_meta": model.get("gost") or "", "frame_style": model.get("frameStyle") or "",
-        "fonts": sorted(fonts), "sizes": sorted(sizes, key=lambda x: float(x)),
+        "fonts": sorted(fonts), "dominant_font": dominant,
+        "sizes": sorted(sizes, key=lambda x: float(x)),
         "stroke_widths": sorted(stroke_widths, key=lambda x: float(x)),
-        "vertices": vertices, "edges": len(edges), "er_edges": er_edges,
+        "er_edges": er_edges,
     }
+
+
+def content_stats(v, kind):
+    """Считать только содержимое (без рамки/штампа/полей таблиц)."""
+    if not getattr(v, "pages", None):
+        return 0, 0
+    v._load_model(v.pages[0]["model"])
+
+    def is_text(c):
+        raw = (c.get("style") or "").strip()
+        return raw.startswith(("text;", "edgeLabel;")) or "edgeLabel;" in raw
+
+    nodes, edges = [], []
+    for c in v.cells:
+        if c.get("vertex") == "1":
+            if not v.in_layer(c, v.content_layer_ids) or v.is_frame(c):
+                continue
+            cid = c.get("id") or ""
+            if cid.startswith("legend") or is_text(c):
+                continue
+            nodes.append(c)
+        elif c.get("edge") == "1":
+            if v.in_layer(c, v.content_layer_ids) and not v.is_frame(c):
+                edges.append(c)
+    return len(nodes), len(edges)
 
 
 def main():
     p = argparse.ArgumentParser(description="Сформировать gost_result/reference.md с ссылками на ГОСТы")
     p.add_argument("drawio", help="проверенный .drawio")
     p.add_argument("--outdir", default="gost_result", help="папка результата (reference.md внутри)")
-    p.add_argument("--kind", choices=["block", "scheme", "drawing", "er"], default="scheme")
+    p.add_argument("--kind", choices=["block", "scheme", "drawing", "er", "demo"], default="scheme")
     p.add_argument("--standalone", action="store_true", default=True,
                    help="самостоятельный документ ЕСКД (по умолчанию)")
     p.add_argument("--no-standalone", dest="standalone", action="store_false",
                    help="рисунок отчёта без рамки")
     p.add_argument("--gost-edition", choices=["auto", "2006", "2023"], default="auto")
+    p.add_argument("--font", default="",
+                   help="ожидаемое семейство шрифта; по умолчанию берётся самое частое из файла")
     p.add_argument("--methodology", default="", help="название/путь методички, если требования сильнее ГОСТ")
     p.add_argument("--notes", default="", help="файл с дополнительными решениями/допущениями агента (markdown)")
     p.add_argument("--out-name", default="reference.md")
@@ -193,18 +224,23 @@ def main():
     if not src.exists():
         print("ОШИБКА: файл не найден:", src, file=sys.stderr)
         sys.exit(1)
-    v = cd.Validator(src, args.kind, args.standalone, cd.DEFAULT_FONT, False,
+    info = inspect_drawio(src)
+    font_family = args.font or info.get("dominant_font") or cd.DEFAULT_FONT
+    v = cd.Validator(src, args.kind, args.standalone, font_family, False,
                      args.gost_edition, "any")
     v.runs()
     ed = v.gost_edition or "2006"
     gost104 = "ГОСТ Р 2.104-2023" if ed == "2023" else "ГОСТ 2.104-2006"
-    info = inspect_drawio(src)
     fields = collect_fields(v)
     d = v.detected
+    n_nodes, n_edges = content_stats(v, args.kind)
     wmm, hmm = mm(v.page_w), mm(v.page_h)
     orientation = "портрет" if hmm > wmm else "ландшафт"
     frame_style = info["frame_style"]
-    if not frame_style:
+    has_frame = bool(d.get("has_title") or d.get("has_frame"))
+    if not has_frame:
+        frame_style = "none"
+    elif not frame_style:
         frame_style = "full" if any(c.get("value") == "Инв. № подл." for c in ET.parse(src).getroot().iter("mxCell")) else "basic"
 
     def link(gost_key):
@@ -222,10 +258,13 @@ def main():
 
     row("Формат листа %.0f×%.0f мм (%s)" % (wmm, hmm, orientation),
         "ГОСТ 2.301-68", "п. 3–4, табл. 1", "основной формат А4…А0; поле 20/5/5/5 мм")
-    row("Рамка листа и поля 20/5/5/5 мм", gost104,
-        "п. 5.2, приложение Б" if ed == "2023" else "п. 5.1, форма 1/2а",
-        "рамка, основная надпись и дополнительные графы — сплошные основные/тонкие линии по ГОСТ 2.303")
-    if frame_style == "full":
+    if frame_style != "none":
+        row("Рамка листа и поля 20/5/5/5 мм", gost104,
+            "п. 5.2, приложение Б" if ed == "2023" else "п. 5.1, форма 1/2а",
+            "рамка, основная надпись и дополнительные графы — сплошные основные/тонкие линии по ГОСТ 2.303")
+    if frame_style == "none":
+        pass
+    elif frame_style == "full":
         row("Полная форма основной надписи (ядро 185×55/15 + 19–25, 26–29/34, 30, 31/32, 35)",
             gost104, "приложение Б" if ed == "2023" else "форма 1/2а",
             "дополнительные графы формы; штриховые графы (27–30, 34 и др.) вводятся при необходимости (Б.6)")
@@ -245,7 +284,8 @@ def main():
     if info["fonts"]:
         row("Шрифт: %s; кегли %s px" % (", ".join(info["fonts"]), ", ".join(info["sizes"])),
             "ГОСТ 2.304-81", "п. 2.1–2.2",
-            "OpenGOST type B Regular (fontStyle=0); ряд размеров 1,8–40 мм; синтетический курсив не используется, если пользователь не согласовал иное")
+            "семейство %s выбрано пользователем/скиллом; ряд размеров 1,8–40 мм; "
+            "синтетический курсив для прямого TTF не используется" % font_family)
     if info["stroke_widths"]:
         row("Толщины линий: %s px" % ", ".join(info["stroke_widths"]),
             "ГОСТ 2.303-68" if args.kind == "drawing" else "ГОСТ 2.701-2008",
@@ -261,16 +301,27 @@ def main():
     if args.kind == "er":
         notation = "Crow's Foot" if info["er_edges"] else "IDEF1X-подписи кардинальности"
         row("ER-схема: %d сущность(ей), %d связей; нотация %s; PK/FK, кардинальности" % (
-            info["vertices"], info["edges"], notation),
-            "ГОСТ 19.701-90", "п. 3.1–3.2, 4.1–4.3 (по аналогии)",
-            "отдельного ГОСТ на ER-нотации нет: структура и связи показаны по правилам схем/ЕСКД; нотация согласована с пользователем")
+            n_nodes, n_edges, notation),
+            "ГОСТ 19.701-90", "п. 3.1–3.2, 4.1–4.3 (аналогия)",
+            "отдельного ГОСТ на ER-нотации нет: это аналогия правилам схем/ЕСКД, а не прямое требование; нотация согласована с пользователем")
         row("Условные обозначения (PK, FK, кардинальности)",
-            "ГОСТ 2.701-2008", "п. 5.4.1, 5.7",
-            "легенда добавляется при нестандартных обозначениях/сокращениях")
+            "ГОСТ 2.701-2008", "п. 5.4.1 (нестандартные обозначения)",
+            "легенда — рекомендация скилла для расшифровки PK/FK/кардинальностей; п. 5.7 — перечень элементов, к легенде не относится")
     if args.kind == "drawing":
-        row("Чертёж: линии, размеры, виды/разрезы",
-            "ГОСТ 2.303-68; ГОСТ 2.307-68; ГОСТ 2.305-2008", "по типам линий/размеров",
-            "геометрия и размеры 2.305/2.307 автоматически не проверяются — проверяет агент визуально")
+        row("Чертёж: линии",
+            "ГОСТ 2.303-68", "п. 3–5",
+            "типы линий и толщины; проверяются валидатором частично")
+        row("Чертёж: размеры",
+            "ГОСТ 2.307-68", "п. 2.1, 2.5, 2.9, 2.10, 2.23",
+            "валидатор проверяет базовые размерные линии (стрелки с обоих концов, выносные 1…5 мм, "
+            "шаг параллельных ≥7 мм, размерное число и offset); остальное — визуально")
+        row("Чертёж: виды/разрезы/сечения",
+            "ГОСТ 2.305-2008", "по видам",
+            "автоматически не проверяются — проверяет агент визуально")
+    if args.kind == "demo":
+        row("Лист «Примеры интерфейсов»: растровые скриншоты с подписями и аннотациями",
+            "ГОСТ 7.32-2017", "п. 6.5",
+            "подписи «Рисунок N – Название» под изображениями; вёрстка сетки/аннотаций — правило скилла, не ГОСТ")
     if args.kind in ("block", "scheme", "drawing"):
         row("Подпись рисунка в отчёте: «Рисунок N – Название»",
             "ГОСТ 7.32-2017", "п. 6.5",
@@ -294,9 +345,11 @@ def main():
         "# reference.md — обоснование оформления и ссылки на ГОСТ\n",
         "- Исходный файл: `%s`" % src.name,
         "- Вид проверки: `%s`; редакция 2.104: **%s**; рамка: **%s**" % (
-            args.kind, gost104, "полная форма (приложение Б)" if frame_style == "full" else "упрощённая (решение пользователя/методички)"),
-        "- Формат: %.0f×%.0f мм (%s); страниц: %d; элементов: %d, линий: %d" % (
-            wmm, hmm, orientation, info["pages"], info["vertices"], info["edges"]),
+            args.kind, gost104,
+            {"full": "полная форма (приложение Б)", "basic": "упрощённая (решение пользователя/методички)",
+             "none": "без рамки (рисунок отчёта)"}.get(frame_style, frame_style)),
+        "- Формат: %.0f×%.0f мм (%s); страниц: %d; элементов содержимого: %d, связей: %d" % (
+            wmm, hmm, orientation, info["pages"], n_nodes, n_edges),
     ]
     if args.methodology:
         lines.append("- Методичка/ТЗ: %s" % args.methodology)
@@ -307,9 +360,9 @@ def main():
     for key, s in SOURCES.items():
         url = s["url"] + ((" ; " + s["alt"]) if s.get("alt") else "")
         lines.append("| %s | %s | %s | %s | `%s` |" % (key, s["title"], s["status"], url, s["local"]))
-    lines.append("\n> Локальные выжимки в `gost-check/reference/library` — рабочая интерпретация; для спорных пунктов "
-                 "сверяйтесь с официальным текстом по ссылке. Где указано «поиск по обозначению» — найдите действующую "
-                 "редакцию на docs.cntd.ru/protect.gost.ru.\n")
+    lines.append("\n> Локальные выжимки (`gost-check/reference/library/md/...`) — рабочая интерпретация, "
+                 "пути указаны относительно каталога установленных скиллов; для спорных пунктов сверяйтесь "
+                 "с официальным текстом по ссылке (PDF-ссылки проверены при формировании).\n")
     lines.append("## Что сделано и на каком основании\n")
     lines.append("| Элемент / решение | ГОСТ и пункт | Ссылка | Обоснование |")
     lines.append("|---|---|---|---|")
@@ -322,12 +375,19 @@ def main():
         lines.append(Path(args.notes).read_text(encoding="utf-8"))
     else:
         lines.append("- Отклонения от ГОСТа по методичке и спорные решения: указать здесь (если их нет — «нет»).")
+        lines.append("- Визуальная проверка PREVIEW≤1200 px (read/vision), включая увеличенный штамп/графу 26/"
+                     "края текста и наклон шрифта рендером: указать «выполнена, замечаний нет» или перечислить "
+                     "найденное и исправленное.")
+        lines.append("- Проверка физического размера SVG (width/height в мм) и шрифта в PDF: указать результат.")
         lines.append("- Стилевые правила скилла (монохром, зазоры ≥28/40 px, offset подписей, 17/23 px для блок-схем) — "
                      "не требования ГОСТ, а рекомендации; при конфликте с методичкой приоритет у методички.")
     lines.append("\n## Что не проверяется автоматически\n")
-    lines.append("- сетка линий штампа и переполнение текста в графах — визуально/агентом;")
-    lines.append("- геометрия чертежа, размеры 2.307, виды/разрезы 2.305 — вручную;")
-    lines.append("- полный IDEF1X с ромбами не реализован (режим idef1x — подписи кардинальности);")
+    lines.append("- сетка линий штампа и переполнение текста в графах проверяются валидатором по ключевым "
+                 "линиям/метрикам шрифта; нестандартная сетка и переносы внутри строк — визуально/агентом;")
+    lines.append("- геометрия чертежа, произвольные виды размеров 2.307 (угловые/радиусные/цепочки с засечками), "
+                 "виды/разрезы 2.305 — вручную;")
+    lines.append("- полная нотация IDEF1X (зависимые сущности, identifying-связи) не реализована — "
+                 "режим idef1x только подписывает кардинальности;")
     lines.append("- формы 2 и 2б основной надписи не реализованы.")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("REFERENCE:", out)

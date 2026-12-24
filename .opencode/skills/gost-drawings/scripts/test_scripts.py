@@ -674,6 +674,152 @@ class Tests(unittest.TestCase):
         data = json.loads(r_json.stdout)
         self.assertTrue(data["gost_ok"])
 
+    def test_allow_synthetic_italic(self):
+        tree = ET.parse(self.out)
+        for c in tree.getroot().iter("mxCell"):
+            if c.get("id") == "node-save":
+                c.set("style", (c.get("style") or "").replace("fontStyle=0", "fontStyle=2"))
+        p = self.dir / "synthetic_italic.drawio"
+        tree.write(p, encoding="utf-8", xml_declaration=True)
+        r = self.check(p, "--kind", "block", "--brief")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("fontStyle=2", r.stdout)
+        r2 = self.check(p, "--kind", "block", "--brief", "--allow-synthetic-italic")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertIn("согласию пользователя", r2.stdout)
+        # жирный синтетический (fontStyle=1) флаг не разрешает
+        tree2 = ET.parse(self.out)
+        for c in tree2.getroot().iter("mxCell"):
+            if c.get("id") == "node-save":
+                c.set("style", (c.get("style") or "").replace("fontStyle=0", "fontStyle=1"))
+        p2 = self.dir / "synthetic_bold.drawio"
+        tree2.write(p2, encoding="utf-8", xml_declaration=True)
+        r3 = self.check(p2, "--kind", "block", "--brief", "--allow-synthetic-italic")
+        self.assertNotEqual(r3.returncode, 0)
+        self.assertIn("fontStyle=1", r3.stdout)
+
+    def test_stamp_grid_and_text_overflow(self):
+        spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        spec.update({"format": "A3", "orientation": "landscape",
+                     "frame": {"form": "1", "style": "basic", "gost": "ГОСТ Р 2.104-2023",
+                               "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
+                               "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"}})
+        sp = self.dir / "fgrid.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / "fgrid.drawio"
+        r = run([GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        # удалить одну ключевую линию сетки штампа (горизонталь y0+40, x0+65…x0+185)
+        K = 100.0 / 25.4
+        x0 = (420.0 - 5.0 - 185.0) * K
+        y0 = (297.0 - 10.0 - 55.0) * K
+        tree = ET.parse(out)
+        victim = None
+        for c in list(tree.getroot().iter("mxCell")):
+            if c.get("edge") != "1":
+                continue
+            pts = {p.get("as"): p for p in c.iter("mxPoint")}
+            try:
+                ya = float(pts["sourcePoint"].get("y")) * 0.254
+                yb = float(pts["targetPoint"].get("y")) * 0.254
+                xa = float(pts["sourcePoint"].get("x")) * 0.254
+                xb = float(pts["targetPoint"].get("x")) * 0.254
+            except Exception:
+                continue
+            if abs(ya - yb) < 0.2 and abs(ya - 272.0) < 0.5 and min(xa, xb) <= 295.5 and max(xa, xb) >= 414.5:
+                victim = c
+                break
+        self.assertIsNotNone(victim)
+        for rootel in tree.getroot().iter("root"):
+            if victim in list(rootel):
+                rootel.remove(victim)
+                break
+        p_grid = self.dir / "fgrid_missing.drawio"
+        tree.write(p_grid, encoding="utf-8", xml_declaration=True)
+        rg = self.check(p_grid, "--kind", "block", "--standalone", "--brief")
+        self.assertNotEqual(rg.returncode, 0)
+        self.assertIn("линия сетки", rg.stdout)
+        # переполнение по высоте: 3 строки вместо одной в графе 5 мм
+        tree2 = ET.parse(out)
+        for c in tree2.getroot().iter("mxCell"):
+            if (c.get("value") or "").startswith("Разраб."):
+                c.set("value", "Разраб.\nСтрока 2\nСтрока 3")
+                break
+        p_txt = self.dir / "fgrid_overflow.drawio"
+        tree2.write(p_txt, encoding="utf-8", xml_declaration=True)
+        rt = self.check(p_txt, "--kind", "block", "--standalone", "--brief")
+        self.assertNotEqual(rt.returncode, 0)
+        self.assertIn("не помещаются по высоте", rt.stdout)
+
+    def test_drawing_dimensions(self):
+        def make(dim_start="classic", ext_y="243", second_dim=False):
+            dim2 = ""
+            if second_dim:
+                dim2 = """
+        <mxCell id="dim-2" parent="content-layer" edge="1" value="20"
+          style="endArrow=classic;startArrow=classic;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="273" as="sourcePoint"/>
+            <mxPoint x="500" y="273" as="targetPoint"/>
+            <mxPoint x="0" y="-18" as="offset"/>
+          </mxGeometry>
+        </mxCell>"""
+            xml = """<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="p1" name="Page-1">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169.29" pageHeight="826.77" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="content-layer" value="Содержимое" parent="0"/>
+        <mxCell id="contour" parent="content-layer" vertex="1" value=""
+          style="rounded=0;fillColor=none;strokeColor=#000000;strokeWidth=2.756;">
+          <mxGeometry x="200" y="300" width="300" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="dim-1" parent="content-layer" edge="1" value="100"
+          style="endArrow=classic;startArrow=%s;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#000000;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="250" as="sourcePoint"/>
+            <mxPoint x="500" y="250" as="targetPoint"/>
+            <mxPoint x="0" y="-18" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext-1" parent="content-layer" edge="1" value=""
+          style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=1.378;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="300" as="sourcePoint"/>
+            <mxPoint x="200" y="%s" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext-2" parent="content-layer" edge="1" value=""
+          style="endArrow=none;startArrow=none;html=0;rounded=0;strokeColor=#000000;strokeWidth=1.378;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="300" as="sourcePoint"/>
+            <mxPoint x="500" y="%s" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>%s
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+""" % (dim_start, ext_y, ext_y, dim2)
+            p = self.dir / ("drawing_%d.drawio" % len(list(self.dir.glob("drawing_*.drawio"))))
+            p.write_text(xml, encoding="utf-8")
+            return p
+
+        p_ok = make()
+        r_ok = self.check(p_ok, "--kind", "drawing", "--brief", "--fail-on", "any")
+        self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+        r_bad_arrow = self.check(make(dim_start="none"), "--kind", "drawing", "--brief")
+        self.assertNotEqual(r_bad_arrow.returncode, 0)
+        self.assertIn("стрелками с обоих концов", r_bad_arrow.stdout)
+        r_bad_ext = self.check(make(ext_y="250"), "--kind", "drawing", "--brief")
+        self.assertNotEqual(r_bad_ext.returncode, 0)
+        self.assertIn("выносная линия", r_bad_ext.stdout)
+        self.assertIn("2.9", r_bad_ext.stdout)
+        r_bad_space = self.check(make(second_dim=True), "--kind", "drawing", "--brief")
+        self.assertNotEqual(r_bad_space.returncode, 0)
+        self.assertIn("минимально 7 мм", r_bad_space.stdout)
+        self.assertIn("2.10", r_bad_space.stdout)
+
     def test_full_form_editions_and_2006_total_only(self):
         # 2006, форма 1: «Лист» пуст, «Листов 1» — допустимо (графа 8 необязательна, но заполнена)
         spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
@@ -764,6 +910,96 @@ class Tests(unittest.TestCase):
         vals2 = [c.get("value") for c in ET.parse(out2).getroot().iter("mxCell")]
         self.assertIn("Перв. примен.", vals2)
         self.assertIn("Инв. № подл.", vals2)
+
+    def test_er_frame_and_demo_sheet(self):
+        # ER в рамке ЕСКД (basic, 2023): генератор сам валидирует как standalone
+        spec = {
+            "name": "ER в рамке", "notation": "crowfoot",
+            "format": "A3", "orientation": "landscape",
+            "frame": {"form": "1", "style": "basic", "gost": "ГОСТ Р 2.104-2023",
+                      "designation": "К.Р. 000000 - 01 01 01", "title": "Схема БД",
+                      "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"},
+            "entities": [
+                {"name": "users", "fields": [{"name": "id", "type": "bigint", "pk": True}]},
+                {"name": "orders", "fields": [
+                    {"name": "id", "type": "bigint", "pk": True},
+                    {"name": "user_id", "type": "bigint", "nullable": False,
+                     "references": {"entity": "users", "field": "id"}}]},
+            ],
+            "relations": [{"from": "users", "to": "orders", "from_card": "1", "to_card": "1..N"}],
+        }
+        sp = self.dir / "erf.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / "erf.drawio"
+        r = run([ER_GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        r2 = self.check(out, "--kind", "er", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        # демонстрационный лист со скриншотами
+        try:
+            from PIL import Image
+        except Exception:
+            self.skipTest("Pillow не установлен")
+        imgdir = self.dir / "screens"
+        imgdir.mkdir()
+        for name in ("login.png", "main.png"):
+            Image.new("RGB", (800, 500), (240, 244, 250)).save(str(imgdir / name))
+        demo = {
+            "name": "Примеры интерфейсов", "format": "A3", "orientation": "landscape",
+            "columns": 2,
+            "frame": {"form": "1", "style": "basic", "gost": "ГОСТ Р 2.104-2023",
+                      "designation": "К.Р. 000000 - 01 01 01", "title": "Примеры интерфейсов",
+                      "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"},
+            "items": [
+                {"image": "screens/login.png", "caption": "Экран входа",
+                 "note": "1 — поле логина; 2 — кнопка входа"},
+                {"image": "screens/main.png", "caption": "Главный экран",
+                 "note": "1 — список разделов"},
+            ],
+        }
+        sp2 = self.dir / "demo.json"
+        sp2.write_text(json.dumps(demo, ensure_ascii=False), encoding="utf-8")
+        out2 = self.dir / "demo.drawio"
+        demo_gen = HERE / "make_demo_sheet.py"
+        r3 = run([demo_gen, "--spec", sp2, "--output", out2])
+        self.assertEqual(r3.returncode, 0, r3.stderr + r3.stdout)
+        r4 = self.check(out2, "--kind", "demo", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        vals = [c.get("value") for c in ET.parse(out2).getroot().iter("mxCell")]
+        self.assertIn("Рисунок 1 – Экран входа", vals)
+        self.assertIn("Рисунок 2 – Главный экран", vals)
+        # без demo-режима картинки запрещены (kind scheme)
+        r5 = self.check(out2, "--kind", "scheme", "--standalone", "--brief")
+        self.assertNotEqual(r5.returncode, 0)
+        self.assertIn("растровая", r5.stdout)
+        # reference.md для kind drawing не падает на составных ссылках
+        ref = HERE / "make_reference.py"
+        r6 = run([ref, self.out, "--kind", "drawing", "--outdir", self.dir / "refdraw",
+                  "--no-standalone"])
+        self.assertEqual(r6.returncode, 0, r6.stderr + r6.stdout)
+
+    def test_install_fonts_script(self):
+        install = HERE / "install_fonts.py"
+        ttfs = {p.name for p in (SKILL / "assets" / "font").glob("*.ttf")}
+        import install_fonts
+        covered = {fn for files in install_fonts.FAMILIES.values() for fn in files}
+        self.assertEqual(ttfs, covered)
+        self.assertEqual(install_fonts.resolve_family("openGOST TYPE b"), "OpenGOST type B")
+        self.assertEqual(install_fonts.resolve_family("GOST2.304-81TypeA-Slanted.ttf"), "GOST 2.304-81")
+        self.assertIsNone(install_fonts.resolve_family("нет такого"))
+        r = run([install, "--dry-run", "--all"])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        for fn in ttfs:
+            self.assertIn(fn, r.stdout)
+        r2 = run([install, "--check"])
+        self.assertIn(r2.returncode, (0, 1), r2.stderr + r2.stdout)
+        self.assertIn("OpenGOST type B", r2.stdout)
+        r3 = run([install, "--check", "--font", "GOST 2.304-81"])
+        self.assertIn(r3.returncode, (0, 1), r3.stderr + r3.stdout)
+        self.assertIn("GOST2.304-81TypeA-Slanted.ttf", r3.stdout)
+        r4 = run([install, "--font", "нет такого"])
+        self.assertEqual(r4.returncode, 2)
+        self.assertIn("неизвестный шрифт", r4.stderr)
 
     def test_er_generator_semantic_rules(self):
         def base_spec():

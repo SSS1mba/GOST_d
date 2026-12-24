@@ -21,7 +21,17 @@ from xml.sax.saxutils import escape
 
 sys.dont_write_bytecode = True
 
-from drawio_common import load_pages, page_size, safe_filename_part
+from drawio_common import load_pages, page_size, parse_style, safe_filename_part
+
+FONT_FILES = {
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
+    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
+    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
+    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
+    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
+    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
+    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+}
 
 
 def find_drawio(arg):
@@ -48,22 +58,69 @@ def wait_file(path, timeout=60.0):
     return False
 
 
-def font_installed():
+def _system_font_paths(filename):
     home = Path.home()
-    cands = [
-        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / ".local" / "share" / "fonts" / "OpenGOSTtypeB-Regular.ttf",
-        home / ".fonts" / "OpenGOSTtypeB-Regular.ttf",
-        Path("/usr/share/fonts/truetype/opengost/OpenGOSTtypeB-Regular.ttf"),
+    return [
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / filename,
+        home / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts" / filename,
+        home / ".local" / "share" / "fonts" / filename,
+        home / ".fonts" / filename,
+        Path("/usr/share/fonts/truetype/opengost") / filename,
+        Path("/usr/share/fonts/truetype/gost") / filename,
     ]
-    return any(p.exists() for p in cands)
+
+
+def font_installed(filename="OpenGOSTtypeB-Regular.ttf"):
+    return any(p.exists() for p in _system_font_paths(filename))
+
+
+def expected_families(path):
+    """Семейства шрифтов, реально использованные в .drawio (по частоте)."""
+    try:
+        pages = load_pages(path)
+    except Exception:
+        return []
+    counts = {}
+    for page in pages:
+        for c in page["model"].iter("mxCell"):
+            if not (c.get("value") or "").strip():
+                continue
+            ff = parse_style(c.get("style") or "").get("fontFamily")
+            if ff:
+                counts[ff] = counts.get(ff, 0) + 1
+    return sorted(counts, key=counts.get, reverse=True)
+
+
+def _font_tokens(families, extra=()):
+    toks = set()
+    for fam in list(families) + list(extra):
+        s = str(fam).strip()
+        if not s:
+            continue
+        toks.add(s.lower())
+        toks.add(re.sub(r"[\s_\-]+", "", s).lower())
+        toks.add(re.sub(r"[^0-9a-zа-яё]+", "", s.lower()))
+    return {t for t in toks if len(t) >= 4}
+
+
+def check_installed_fonts(families):
+    missing = []
+    for fam in families:
+        fn = FONT_FILES.get(fam)
+        if fn and not font_installed(fn):
+            missing.append("%s (%s)" % (fam, fn))
+    return missing
 
 
 def effective_scale(args):
     if args.scale is not None:
         return float(args.scale)
     return float(args.dpi) / 100.0
+
+
+def svg_physical_size(pw, ph):
+    """Физический размер SVG в мм из размеров страницы draw.io (px при 100 dpi)."""
+    return "%.2fmm" % (float(pw) * 25.4 / 100.0), "%.2fmm" % (float(ph) * 25.4 / 100.0)
 
 
 def export_one(src, exe, outdir, args):
@@ -75,6 +132,14 @@ def export_one(src, exe, outdir, args):
     if len(pages) > 1:
         print("ВНИМАНИЕ: многолистовой файл %s: %d страниц — экспортируются все"
               % (src.name, len(pages)), file=sys.stderr)
+    families = expected_families(src)
+    if not args.allow_missing_font:
+        missing = check_installed_fonts(families)
+        if missing:
+            print("ОШИБКА: в ОС не установлены шрифты, использованные в файле: %s — установите их: "
+                  "python -B install_fonts.py --font \"<семейство>\" (или --all) или используйте "
+                  "--allow-missing-font" % ", ".join(missing), file=sys.stderr)
+            return False
     scale = effective_scale(args)
     base_stem = src.stem
     ok = True
@@ -125,12 +190,13 @@ def export_one(src, exe, outdir, args):
             page = doc[0]
             if not args.allow_missing_font:
                 fonts = page.get_fonts()
-                fonts_text = " ".join(str(f) for f in fonts).lower()
-                if fonts and "opengost" not in fonts_text:
-                    print("ОШИБКА: в PDF не найден шрифт OpenGOST type B (найдены: %s) — "
-                          "установите assets/font/OpenGOSTtypeB-Regular.ttf или используйте "
-                          "--allow-missing-font" % ", ".join(sorted({str(f[3]) for f in fonts if len(f) > 3})),
-                          file=sys.stderr)
+                fonts_text = re.sub(r"[^0-9a-zа-яё]+", "", " ".join(str(f) for f in fonts).lower())
+                tokens = _font_tokens(families or ["OpenGOST type B"], getattr(args, "font_name", []))
+                if fonts and not any(t in fonts_text for t in tokens):
+                    found = ", ".join(sorted({str(f[3]) for f in fonts if len(f) > 3}))
+                    print("ОШИБКА: в PDF не найден ожидаемый шрифт (%s; найдены: %s) — установите "
+                          "нужный TTF из assets/font, укажите --font-name или --allow-missing-font"
+                          % (", ".join(sorted(families)) or "OpenGOST type B", found), file=sys.stderr)
                     doc.close()
                     return False
             if not args.no_png:
@@ -153,8 +219,9 @@ def export_one(src, exe, outdir, args):
                 svg = page.get_svg_image(text_as_path=True)
                 pdf_w, pdf_h = page.rect.width, page.rect.height
                 title = escape(base.replace("_", " "))
+                svg_w, svg_h = svg_physical_size(pw, ph)
                 svg = re.sub(r'<svg ([^>]*?)width="[^"]+" height="[^"]+"',
-                             lambda m: '<svg ' + m.group(1) + 'width="%d" height="%d"' % (round(pw), round(ph)),
+                             lambda m: '<svg ' + m.group(1) + 'width="%s" height="%s"' % (svg_w, svg_h),
                              svg, count=1)
                 m = re.match(r'(<svg[^>]*>)', svg)
                 inject = ('\n<title>%s</title>\n<rect x="0" y="0" width="%.2f" height="%.2f" fill="#FFFFFF"/>'
@@ -187,9 +254,9 @@ def copy_font(outdir):
             if fout.exists() and any(fout.iterdir()):
                 return
             fout.mkdir(parents=True, exist_ok=True)
-            for fn in ("OpenGOSTtypeB-Regular.ttf", "FONTLOG.txt", "LICENSE.txt"):
-                if (d / fn).exists():
-                    shutil.copyfile(d / fn, fout / fn)
+            for f in sorted(d.iterdir()):
+                if f.is_file():
+                    shutil.copyfile(f, fout / f.name)
             print("FONT:", fout)
             return
 
@@ -208,7 +275,9 @@ def main():
     p.add_argument("--no-svg", action="store_true")
     p.add_argument("--no-font", action="store_true", help="не копировать font/ в outdir")
     p.add_argument("--allow-missing-font", action="store_true",
-                   help="разрешить экспорт без установленного шрифта OpenGOST type B")
+                   help="разрешить экспорт без проверки установленного шрифта/имени шрифта в PDF")
+    p.add_argument("--font-name", action="append", default=[],
+                   help="доп. подстрока имени шрифта для проверки в PDF (можно повторять)")
     p.add_argument("--preview", action="store_true",
                    help="дополнительно сохранить PREVIEW/<имя>.png")
     p.add_argument("--preview-only", action="store_true",
@@ -228,11 +297,6 @@ def main():
     exe = find_drawio(args.drawio_exe)
     if not exe:
         print("ОШИБКА: не найден draw.io CLI (укажите --drawio-exe)", file=sys.stderr)
-        sys.exit(1)
-    if not args.allow_missing_font and not font_installed():
-        print("ОШИБКА: шрифт OpenGOST type B не установлен в системе — draw.io подставит другой "
-              "шрифт. Установите assets/font/OpenGOSTtypeB-Regular.ttf (двойной клик → «Установить») "
-              "или используйте --allow-missing-font.", file=sys.stderr)
         sys.exit(1)
     outdir = Path(args.outdir)
     if src.is_dir():

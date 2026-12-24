@@ -72,6 +72,12 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(export_drawio.effective_scale(SimpleNamespace(scale=None, dpi=600)), 6.0)
         self.assertEqual(export_drawio.effective_scale(SimpleNamespace(scale=2.0, dpi=600)), 2.0)
 
+    def test_svg_physical_size_mm(self):
+        self.assertEqual(export_drawio.svg_physical_size(420 * 100 / 25.4, 297 * 100 / 25.4),
+                         ("420.00mm", "297.00mm"))
+        self.assertEqual(export_drawio.svg_physical_size(210 * 100 / 25.4, 297 * 100 / 25.4),
+                         ("210.00mm", "297.00mm"))
+
     @unittest.skipUnless(export_drawio.find_drawio(""), "draw.io CLI не установлен")
     def test_preview_only_does_not_create_full_export(self):
         outdir = self.dir / "out"

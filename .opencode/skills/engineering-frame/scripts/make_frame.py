@@ -162,7 +162,6 @@ except Exception:  # pragma: no cover
     TTFont = None
 
 K = 100.0 / 25.4          # drawio px (1/100 inch) per mm
-PT2PX = 1.0 / 0.72        # drawio style font px per PDF/CSS pt (calibrated by export)
 THICK = 0.7               # mm, сплошная основная линия (принята по референсу; ГОСТ 2.303: s=0,5..1,4)
 THIN = 0.35               # mm, сплошная тонкая линия (s/2 при s=0,7)
 
@@ -174,12 +173,26 @@ FORMATS = {               # mm, portrait (w, h)
     "A0": (841, 1189),
 }
 
-# Reference sizes from GOST 2.104-2006 / reference frames (pt)
-FS_LABEL = 12.0
-FS_DESIGNATION = 33.7
-FS_TITLE = 24.1
-FS_VALUE = 16.9
-FS_EXTRA = 24.1
+# ГОСТ 2.304-81: ряд размеров шрифта h (мм) и соответствующий CSS/draw.io font-size (px/pt).
+# OpenGOST type B: capHeight/em = 0.588; 1 px = 0.254 мм; pt = px * 0.72.
+FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
+CAP_RATIO = 0.588
+PT2PX = 1.0 / 0.72
+
+
+def row_px(h_mm):
+    return h_mm / (CAP_RATIO * 0.254)
+
+
+def row_pt(h_mm):
+    return row_px(h_mm) * 0.72
+
+
+FS_LABEL = row_pt(2.5)        # 12.05 pt ≈ 16.7 px
+FS_DESIGNATION = row_pt(7.0)  # 33.75 pt
+FS_TITLE = row_pt(5.0)        # 24.1 pt
+FS_VALUE = row_pt(3.5)        # 16.9 pt
+FS_EXTRA = row_pt(5.0)
 
 
 def mm(v):
@@ -230,26 +243,65 @@ class FontMetrics:
             return True
         size_mm = pt * 25.4 / 72.0
         maxw = max(self.width_mm(line, pt) for line in lines)
-        pitch = size_mm * 0.91
-        total_h = (len(lines) - 1) * pitch + size_mm * 0.8
+        # 1.15 em на строку: одна строка 12 pt (4.2 мм) влезает в графу 5 мм,
+        # две строки 3.5 мм уже не влезают в графу 7 мм.
+        total_h = len(lines) * size_mm * 1.15
         return maxw <= avail_w_mm and total_h <= avail_h_mm
 
-    def fit_pt(self, lines, avail_w_mm, avail_h_mm, default_pt, min_pt=8.0):
-        """Shrink font size so all lines fit box (max 2..3 lines)."""
-        pt = default_pt
-        while pt > min_pt:
+    def wrap(self, text, pt, max_w_mm):
+        out = []
+        for para in str(text).split("\n"):
+            words = para.split()
+            if not words:
+                out.append("")
+                continue
+            line = words[0]
+            for w in words[1:]:
+                cand = line + " " + w
+                if self.width_mm(cand, pt) <= max_w_mm:
+                    line = cand
+                else:
+                    out.append(line)
+                    line = w
+            out.append(line)
+        return out
+
+    def fit_single(self, text, avail_w_mm, avail_h_mm, allowed_h=(7.0, 5.0, 3.5, 2.5)):
+        """Однострочный текст: наибольший кегль ряда ГОСТ, влезающий по ширине/высоте."""
+        for h in sorted(allowed_h, reverse=True):
+            pt = row_pt(h)
+            if self.width_mm(text, pt) <= avail_w_mm and self.fits([text], avail_w_mm, avail_h_mm, pt):
+                return pt, h, True
+        h = min(allowed_h)
+        return row_pt(h), h, False
+
+    def fit_row(self, text, avail_w_mm, avail_h_mm, allowed_h=(5.0, 3.5, 2.5),
+                max_lines=None):
+        """Подобрать наибольший кегль из ряда ГОСТ 2.304-81, влезающий в графу,
+        с переносом по словам. Возвращает (строки, pt, h_mm)."""
+        allowed = sorted(allowed_h, reverse=True)
+        for h in allowed:
+            pt = row_pt(h)
+            lines = self.wrap(text, pt, avail_w_mm)
+            if max_lines is not None and len(lines) > max_lines:
+                continue
             if self.fits(lines, avail_w_mm, avail_h_mm, pt):
-                return pt
-            pt -= 0.2
-        return min_pt
+                return lines, pt, h
+        h = allowed[-1]
+        pt = row_pt(h)
+        lines = self.wrap(text, pt, avail_w_mm)
+        if max_lines is not None and len(lines) > max_lines:
+            lines = lines[:max_lines]
+        return lines, pt, h
 
 
 class FrameBuilder:
-    def __init__(self, width_mm, height_mm, font_family, metrics):
+    def __init__(self, width_mm, height_mm, font_family, metrics, fontstyle=0):
         self.W = width_mm
         self.H = height_mm
         self.ff = font_family
         self.metrics = metrics
+        self.fontstyle = fontstyle
         self.cells = []
         self.n = 0
 
@@ -280,12 +332,14 @@ class FrameBuilder:
         self.cells.append(c)
 
     def text(self, value, x, y, w, h, pt, align="center", valign="middle",
-             fontstyle=0, rotation=0):
+             fontstyle=None, rotation=0):
         if value is None or value == "":
             return
+        if fontstyle is None:
+            fontstyle = self.fontstyle
         cid = self._id("text")
         style = ("text;html=0;align=%s;verticalAlign=%s;fillColor=none;strokeColor=none;"
-                 "spacing=0;resizable=0;movable=0;fontFamily=%s;fontSize=%s;"
+                 "whiteSpace=wrap;spacing=0;resizable=0;movable=0;fontFamily=%s;fontSize=%s;"
                  "fontColor=#000000;fontStyle=%d;"
                  % (align, valign, self.ff, ("%.2f" % (pt * PT2PX)).rstrip("0").rstrip("."),
                     fontstyle))
@@ -320,7 +374,9 @@ def _strip(fb, metrics, x, top_cells, bottom_cells, H, start_top=5.0):
 
     def cell(y1, y2, label):
         fb.rect(x, y1, w, y2 - y1, THIN)
-        pt = metrics.fit_pt([label], (y2 - y1) - 2.0, w - 1.2, FS_LABEL, min_pt=7.0)
+        pt, _, ok = metrics.fit_single(label, (y2 - y1) - 2.0, w - 1.2, (2.5, 1.8))
+        if not ok:
+            print("WARN: надпись «%s» не помещается в полосу 12×%g мм" % (label, y2 - y1))
         fb.text_center(label, x + w / 2.0, (y1 + y2) / 2.0, (y2 - y1) - 2.0, w - 1.2, pt,
                        rotation=270)
 
@@ -342,7 +398,8 @@ def build_frame(args):
     if args.orientation == "landscape":
         w_mm, h_mm = h_mm, w_mm
     metrics = FontMetrics(args.font_file)
-    fb = FrameBuilder(w_mm, h_mm, args.font_family, metrics)
+    fb = FrameBuilder(w_mm, h_mm, args.font_family, metrics,
+                      fontstyle=int(getattr(args, "font_style", 0)))
     edition = frame_edition(args.gost)
     fmt = args.format
     frame_style = getattr(args, "frame_style", "full")
@@ -465,21 +522,29 @@ def build_frame(args):
         ]
         for role, name, dy1, dy2 in roles:
             if role:
-                fb.cell_text(role, x0, y0 + dy1, x0 + 17, y0 + dy2, FS_LABEL, align="left", pad_left=0.8)
+                pt_r, _, ok_r = metrics.fit_single(role, 16.2, 4.9, (2.5, 1.8))
+                if not ok_r:
+                    print("WARN: должность «%s» не помещается в графу 17 мм" % role)
+                fb.cell_text(role, x0, y0 + dy1, x0 + 17, y0 + dy2, pt_r, align="left", pad_left=0.8)
             if name:
-                fb.cell_text(name, x0 + 17, y0 + dy1, x0 + 40, y0 + dy2, FS_LABEL, align="left", pad_left=0.8)
+                pt_n, _, ok_n = metrics.fit_single(str(name), 21.4, 4.9, (2.5, 1.8))
+                if not ok_n:
+                    print("WARN: ФИО «%s» не помещается в графу 23 мм — сократите или используйте инициалы" % name)
+                fb.cell_text(str(name), x0 + 17, y0 + dy1, x0 + 40, y0 + dy2, pt_n,
+                             align="left", pad_left=0.8)
         des_full = args.designation or ""
         des_w = 110.0 if edition == "2023" else 120.0
-        pt = metrics.fit_pt([des_full], des_w - 6.0, 15 - 4, FS_DESIGNATION)
-        if des_full and not metrics.fits([des_full], des_w - 6.0, 15 - 4, pt):
-            print("WARN: обозначение не помещается в графу %dx15 даже при минимальном кегле" % des_w)
+        pt, _, ok_d = metrics.fit_single(des_full, des_w - 4.0, 13.0, (7.0, 5.0, 3.5, 2.5))
+        if des_full and not ok_d:
+            print("WARN: обозначение не помещается в графу %dx15 даже при минимальном кегле 2,5 мм" % des_w)
         fb.cell_text(des_full, x0 + 65, y0, x0 + 65 + des_w, y0 + 15, pt)
-        title_lines = args.title or []
-        pt_t = metrics.fit_pt(title_lines, 70 - 3.2, 25 - 2.0, FS_TITLE)
-        if title_lines and not metrics.fits(title_lines, 70 - 3.2, 25 - 2.0, pt_t):
-            print("WARN: наименование не помещается в графу 70x25 при минимальном кегле — сократи текст")
-        if title_lines:
-            pitch = pt_t * 25.4 / 72.0 * 0.91
+        title_text = "\n".join(str(t) for t in (args.title or []))
+        title_lines, pt_t, _ = metrics.fit_row(title_text, 70 - 3.2, 25 - 2.0,
+                                                allowed_h=(5.0, 3.5, 2.5), max_lines=3)
+        if title_text.strip() and not metrics.fits(title_lines, 70 - 3.2, 25 - 2.0, pt_t):
+            print("WARN: наименование не помещается в графу 70x25 даже при минимальном кегле 2,5 мм — сократи текст")
+        if title_text.strip():
+            pitch = pt_t * 25.4 / 72.0
             cy = y0 + 15 + 12.5
             for i, line in enumerate(title_lines):
                 c = cy + (i - (len(title_lines) - 1) / 2.0) * pitch
@@ -499,15 +564,16 @@ def build_frame(args):
         fb.cell_text("Листов", x0 + 155, y0 + 35, x0 + 168, y0 + 40, FS_LABEL, align="left", pad_left=0.8)
         if args.total_sheets:
             fb.cell_text(str(args.total_sheets), x0 + 168, y0 + 35, x0 + 185, y0 + 40, FS_LABEL)
-        org = args.org or []
-        if org:
-            pt_org = metrics.fit_pt(org, 48.0, 13.0, FS_VALUE, min_pt=8.0)
-            if not metrics.fits(org, 48.0, 13.0, pt_org):
-                print("WARN: организация не помещается в графу 50x15 — сократи число/длину строк")
-            pitch = pt_org * 25.4 / 72.0 * 0.92
+        org_text = "\n".join(str(o) for o in (args.org or []))
+        if org_text.strip():
+            org_lines, pt_org, _ = metrics.fit_row(org_text, 48.0, 13.0,
+                                                   allowed_h=(5.0, 3.5, 2.5), max_lines=3)
+            if not metrics.fits(org_lines, 48.0, 13.0, pt_org):
+                print("WARN: организация не помещается в графу 50x15 даже при минимальном кегле 2,5 мм — сократи текст")
+            pitch = pt_org * 25.4 / 72.0
             cy = y0 + 40 + 7.5
-            for i, line in enumerate(org):
-                c = cy + (i - (len(org) - 1) / 2.0) * pitch
+            for i, line in enumerate(org_lines):
+                c = cy + (i - (len(org_lines) - 1) / 2.0) * pitch
                 fb.text_center(line, x0 + 135 + 25, c, 50 - 2.0, 6.5, pt_org)
 
     elif args.form == "2a":
@@ -541,9 +607,9 @@ def build_frame(args):
         fb.cell_text("Дата", x0 + 55, y0 + 10, x0 + 65, y0 + 15, FS_LABEL)
         des_full = args.designation or ""
         des_w = 100.0 if edition == "2023" else 110.0
-        pt = metrics.fit_pt([des_full], des_w - 4, 15 - 2, FS_DESIGNATION)
-        if des_full and not metrics.fits([des_full], des_w - 4, 15 - 2, pt):
-            print("WARN: обозначение не помещается в графу %dx15 даже при минимальном кегле" % des_w)
+        pt, _, ok_d = metrics.fit_single(des_full, des_w - 4.0, 13.0, (7.0, 5.0, 3.5, 2.5))
+        if des_full and not ok_d:
+            print("WARN: обозначение не помещается в графу %dx15 даже при минимальном кегле 2,5 мм" % des_w)
         fb.cell_text(des_full, x0 + 65, y0, x0 + 65 + des_w, y0 + 15, pt)
         fb.cell_text("Лист", x0 + 175, y0, x0 + 185, y0 + 5, FS_LABEL)
         if args.sheet:
@@ -551,63 +617,37 @@ def build_frame(args):
 
     # ---- графа 26: обозначение, повёрнутое на 180° (или 90° для портрета >А4) ----
     des_full = args.designation or ""
-    tokens = des_full.split()
-    lines = [des_full]
-    if args.designation_line2 and not des_full:
-        print("WARN: --designation-line2 задан при пустом --designation — игнорируется")
-    elif args.designation_line2:
-        lines = [des_full, args.designation_line2]
-    elif des_full and metrics.width_mm(des_full, FS_EXTRA) > 66:
-        best = None
-        for i in range(1, len(tokens)):
-            l1 = " ".join(tokens[:i])
-            l2 = " ".join(tokens[i:])
-            wmax = max(metrics.width_mm(l1, FS_EXTRA), metrics.width_mm(l2, FS_EXTRA))
-            if wmax <= 66:
-                best = (l1, l2)
-        if best:
-            lines = [best[0], best[1]]
-        elif len(tokens) == 1 and len(des_full) > 6:
-            mid = len(des_full) // 2
-            lines = [des_full[:mid].rstrip(), des_full[mid:].lstrip()]
-    if lines and lines[0]:
-        if args.form == "1":
-            band_h = 7.0
-            if vertical_band:
-                cx, cy = w_mm - 5.0 - 7.0 / 2.0, 5.0 + 70.0 / 2.0
-                rot = 90
-            else:
-                cx, cy = 20.0 + 35.0, 5.0 + 7.0 / 2.0
-                rot = 180
+    band_h = 7.0 if args.form == "1" else 14.0
+    text26 = des_full
+    if args.designation_line2 and des_full:
+        if args.form == "1" and band_h < 10.0:
+            print("WARN: графа 26 формы 1 имеет высоту 7 мм — вторая строка не используется, "
+                  "обозначение размещается одной строкой")
+            text26 = des_full + " " + args.designation_line2
         else:
-            band_h = 14.0
-            if vertical_band:
+            text26 = des_full + "\n" + args.designation_line2
+    elif args.designation_line2 and not des_full:
+        print("WARN: --designation-line2 задан при пустом --designation — игнорируется")
+    if text26.strip():
+        if vertical_band:
+            if args.form == "1":
+                cx, cy = w_mm - 5.0 - 7.0 / 2.0, 5.0 + 70.0 / 2.0
+            else:
                 cx, cy = w_mm - 5.0 - 14.0 / 2.0, 5.0 + 35.0
-                rot = 90
-            else:
-                cx, cy = 20.0 + 35.0, 5.0 + 14.0 / 2.0
-                rot = 180
-        # подбор кегля по ширине 66 и высоте ячейки графы 26
-        pt = metrics.fit_pt(lines, 66.0, band_h - 0.8, FS_EXTRA, min_pt=8.0)
-        if not metrics.fits(lines, 66.0, band_h - 0.8, pt):
-            print("WARN: обозначение в графе 26 не помещается в 66×%g мм даже при минимальном кегле" % band_h)
-        pitch = pt * 25.4 / 72.0 * 0.92
-        n = len(lines)
-        for i, line in enumerate(lines):
-            # при повороте на 180° первая строка визуально становится нижней
-            idx_from_top = (n - 1 - i) if rot == 180 else i
-            offset = (idx_from_top - (n - 1) / 2.0) * pitch
-            if rot == 180:
-                y = cy + offset
-                x = cx
-            elif rot == 90:
-                # геометрия 70×7 (или 70×14), повёрнутая на 90° вокруг центра
-                x = cx - offset
-                y = cy
-            else:
-                x = cx
-                y = cy
-            fb.text_center(line, x, y, 66.0, 7.0 if args.form == "1" else 14.0, pt, rotation=rot)
+            rot = 90
+        else:
+            cx, cy = 20.0 + 35.0, 5.0 + band_h / 2.0
+            rot = 180
+        if args.form == "1":
+            allowed, max_lines, avail_h = (3.5, 2.5, 1.8), 1, 6.4
+        else:
+            allowed, max_lines, avail_h = (5.0, 3.5, 2.5, 1.8), 2, 13.4
+        lines, pt, _ = metrics.fit_row(text26, 66.0, avail_h, allowed_h=allowed,
+                                       max_lines=max_lines)
+        if not metrics.fits(lines, 66.0, avail_h, pt):
+            print("WARN: обозначение в графе 26 не помещается в 66×%g мм даже при минимальном кегле — сократите текст" % band_h)
+        # одна многострочная ячейка: строки не наезжают друг на друга и не выходят за рамку
+        fb.text_center("\n".join(lines), cx, cy, 66.0, band_h, pt, rotation=rot)
 
     return fb, w_mm, h_mm
 
@@ -682,6 +722,7 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
             font_file=cfg.get("font_file", str(default_font_file)),
             allow_empty_fields=bool(cfg.get("allow_empty_fields", False)),
             frame_style=cfg.get("frame_style", cfg.get("style", "full")),
+            font_style=int(cfg.get("font_style", 0)),
         )
         validate_frame_args(ns)
         fb, w_mm, h_mm = build_frame(ns)
@@ -717,8 +758,14 @@ def main():
     p.add_argument("--sheet", default="", help="номер листа; для формы 1 по умолчанию зависит от редакции, для 2а обязателен (≥2)")
     p.add_argument("--total-sheets", default="", help="всего листов; для формы 1 по умолчанию зависит от редакции")
     p.add_argument("--org", action="append", default=[], help="строка организации; можно повторять")
-    p.add_argument("--font-family", default="OpenGOST type B")
-    p.add_argument("--font-file", default=str(default_font_file))
+    p.add_argument("--font-family", default="OpenGOST type B",
+                   help="семейство из assets/font/README.md (OpenGOST type B/A, GOST 2.304-81, "
+                        "GOST2304TypeASlanted, GOST2304TypeBSlanted и др.)")
+    p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
+                   help="fontStyle в draw.io: 0 — Regular/прямое (или заранее наклонный алиас), "
+                        "2 — Italic (настоящий наклонный face семейства GOST 2.304-81)")
+    p.add_argument("--font-file", default=str(default_font_file),
+                   help="TTF для расчёта метрик текста; для не-OpenGOST семейства укажите TTF из assets/font")
     p.add_argument("--allow-empty-fields", action="store_true",
                    help="осознанно разрешить пустые обозначение/наименование/организацию/Разраб. (только по решению пользователя)")
     p.add_argument("--frame-style", choices=["full", "basic"], default="full",
@@ -734,6 +781,19 @@ def main():
             return
         if not args.output:
             p.error("нужен --output или --manifest")
+        if args.font_file == str(default_font_file):
+            font_map = {
+                ("OpenGOST type B", 0): "OpenGOSTtypeB-Regular.ttf",
+                ("OpenGOST type A", 0): "OpenGOSTtypeA-Regular.ttf",
+                ("GOST 2.304-81", 0): "GOST2.304-81TypeA-Regular.ttf",
+                ("GOST 2.304-81", 2): "GOST2.304-81TypeA-Slanted.ttf",
+                ("GOST2304TypeASlanted", 0): "GOST2304TypeASlanted-Regular.ttf",
+                ("GOST2304TypeBSlanted", 0): "GOST2304TypeBSlanted-Regular.ttf",
+                ("GOST 2.304-81 Type B Slanted", 0): "GOST2.304-81TypeB-Slanted.ttf",
+            }
+            fn = font_map.get((args.font_family, args.font_style))
+            if fn and (default_font_file.parent / fn).exists():
+                args.font_file = str(default_font_file.parent / fn)
         if "2.104" not in args.gost.replace("ГОСТ", "").replace(" ", ""):
             print("Внимание: скрипт реализует геометрию ГОСТ 2.104-2006 / ГОСТ Р 2.104-2023. "
                   "Для другого ГОСТа сверь размеры по открытому источнику (docs.cntd.ru, rags.ru, "

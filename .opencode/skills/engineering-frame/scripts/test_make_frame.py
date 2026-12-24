@@ -98,17 +98,20 @@ class FrameTests(unittest.TestCase):
                     v295 += 1
             self.assertEqual(v295, 1, "линия x=295 мм должна быть одна")
 
-            # графа 26: две строки, повёрнутые на 180°
+            # графа 26: обозначение одной многострочной ячейкой, повернутой на 180°
+            # (строки не наезжают друг на друга и не выходят за ячейку 70×7)
             rotated = [c for c in frame_children if "rotation=180" in (c.get("style") or "")]
-            self.assertEqual(len(rotated), 2)
-            self.assertEqual(sorted(c.get("value") for c in rotated),
-                             ["91 01", "К.Р. 24КИ09026 - 01"])
-            for c in rotated:
-                self.assertIn("fontFamily=OpenGOST type B", c.get("style") or "")
-                # текст в графе 26 внутри полосы 5..19 мм (с поправкой на отрисовку draw.io)
-                yg = float(c.find("mxGeometry").get("y")) / K
-                self.assertGreaterEqual(yg, 4.5)
-                self.assertLess(yg, 19.0)
+            self.assertEqual(len(rotated), 1)
+            val = rotated[0].get("value")
+            self.assertIn("К.Р. 24КИ09026", val)
+            self.assertIn("91 01", val)
+            self.assertIn("fontFamily=OpenGOST type B", rotated[0].get("style") or "")
+            g = rotated[0].find("mxGeometry")
+            self.assertAlmostEqual(float(g.get("width")) / K, 66.0, delta=0.2)
+            # кегль из ряда ГОСТ 2.304-81
+            import re
+            fs = float(re.search(r"fontSize=([0-9.]+)", rotated[0].get("style")).group(1))
+            self.assertTrue(any(abs(fs - h / (0.588 * 0.254)) <= 0.8 for h in (1.8, 2.5, 3.5, 5.0, 7.0)))
 
     def test_form2a_and_a4_portrait(self):
         with tempfile.TemporaryDirectory() as tmp:

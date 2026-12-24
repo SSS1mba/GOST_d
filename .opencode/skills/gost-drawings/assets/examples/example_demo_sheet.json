@@ -1,0 +1,32 @@
+{
+  "name": "Примеры интерфейсов",
+  "format": "A3",
+  "orientation": "landscape",
+  "frame": {
+    "form": "1",
+    "style": "basic",
+    "gost": "ГОСТ Р 2.104-2023",
+    "designation": "К.Р. 24КИ09026 - 01 91 01",
+    "title": "Примеры интерфейсов",
+    "org": "КФ МГТУ",
+    "razrab": "Иванов И.И.",
+    "scale": "1:1"
+  },
+  "columns": 2,
+  "gap_x": 48,
+  "gap_y": 36,
+  "caption_font_px": 17,
+  "note_font_px": 17,
+  "items": [
+    {
+      "image": "screens/login.png",
+      "caption": "Экран входа",
+      "note": "1 — поле логина; 2 — поле пароля; 3 — кнопка «Войти»"
+    },
+    {
+      "image": "screens/main.png",
+      "caption": "Главный экран",
+      "note": "1 — список разделов; 2 — переход в профиль"
+    }
+  ]
+}

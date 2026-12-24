@@ -27,6 +27,15 @@ sys.dont_write_bytecode = True
 K = 100.0 / 25.4          # drawio px (1/100 дюйма) в 1 мм
 FONT = "OpenGOST type B"
 FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
+FONT_FILES = {
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
+    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
+    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
+    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
+    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
+    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
+    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+}
 FS_MAIN = 23              # OpenGOST type B: capHeight/em=0.588; 23 px → h≈3.4 мм (~3,5 мм)
 FS_SMALL = 17             # 17 px → h≈2,54 мм (~2,5 мм)
 STROKE = 1.5              # px ≈ 0.38 мм (ГОСТ 2.701-2008: 0.2–1.0 мм, рек. 0.3–0.4)
@@ -49,7 +58,8 @@ def _font_metrics():
     global _FONT_CACHE
     if _FONT_CACHE is None:
         _FONT_CACHE = {}
-        for p in (OWN_FONT, ENGINEERING_FONT):
+        chosen = SKILL_DIR / "assets" / "font" / FONT_FILES.get(FONT, FONT_FILE)
+        for p in (chosen, OWN_FONT, ENGINEERING_FONT):
             if TTFont and p.exists():
                 try:
                     f = TTFont(str(p))
@@ -483,6 +493,7 @@ def build_frame_layer(frame_spec, fmt, orientation):
         font_file=font_file,
         allow_empty_fields=bool(frame_spec.get("allow_empty_fields", False)),
         frame_style=str(frame_spec.get("frame_style", frame_spec.get("style", "full"))),
+        font_style=int(frame_spec.get("font_style", 0)),
     )
     fb, w_mm, h_mm = mf.build_frame(args)
     return fb.cells, w_mm, h_mm, (55.0 if form == "1" else 15.0)
@@ -700,11 +711,39 @@ def build_drawio(spec, out_path):
     return out, len(nodes), len(edges), page_w, page_h, bool(frame_cells)
 
 
+def auto_validate(path, kind, standalone=False):
+    """Автопроверка результата валидатором (агент не должен забывать про check_drawio)."""
+    try:
+        import check_drawio as _cd
+    except Exception as exc:
+        print("ВНИМАНИЕ: check_drawio.py не найден рядом (%s) — проверьте валидатором вручную" % exc)
+        return True
+    v = _cd.Validator(path, kind, standalone, FONT, False, "auto", "any")
+    v.runs()
+    print("Валидатор: ошибок %d, предупреждений %d." % (len(v.errors), len(v.warnings)))
+    for e in v.errors[:12]:
+        print("  ❌", e)
+    for w in v.warnings[:12]:
+        print("  ⚠️", w)
+    if len(v.errors) > 12:
+        print("  … ещё ошибок: %d" % (len(v.errors) - 12))
+    return not v.errors
+
+
 def main():
+    global FONT, _FONT_CACHE
     p = argparse.ArgumentParser(description="Генератор блок-схем по ГОСТ 19.701-90 в Draw.io")
     p.add_argument("--spec", required=True, help="JSON-описание блок-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
+    p.add_argument("--font-family", default="",
+                   help="семейство шрифта из assets/font/README.md (по умолчанию OpenGOST type B)")
     args = p.parse_args()
+    if args.font_family:
+        if args.font_family not in FONT_FILES:
+            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по OpenGOST type B; "
+                  "список семейств см. assets/font/README.md" % args.font_family)
+        FONT = args.font_family
+        _FONT_CACHE = None
     try:
         spec = load_json(args.spec)
         out, nn, ne, pw, ph, framed = build_drawio(spec, args.output)
@@ -715,6 +754,10 @@ def main():
     print("Блоков: %d, связей: %d; лист %.1f×%.1f px (%.1f×%.1f мм), рамка: %s; слои: %s"
           % (nn, ne, pw, ph, pw / K, ph / K, "да" if framed else "нет",
              "Рамка/Содержимое" if framed else "Содержимое"))
+    if not auto_validate(out, "block", standalone=framed):
+        print("ОШИБКА: результат не прошёл валидатор check_drawio.py — исправьте спеку; "
+              "визуальная проверка обязательна после чистого валидатора.", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

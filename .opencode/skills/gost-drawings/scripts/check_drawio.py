@@ -23,6 +23,53 @@ LIGHT_GRAYS = (255, 242, 237, 252, 230, 245, 250, 255)
 # ГОСТ 2.304-81: ряд размеров шрифта h, мм → px для OpenGOST type B (capHeight/em=0.588)
 FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
 FONT_ROW_PX = tuple(h / (0.588 * 0.254) for h in FONT_ROW_MM)
+FONT_FILES = {
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
+    "OpenGOST type A": "OpenGOSTtypeA-Regular.ttf",
+    "GOST 2.304-81": "GOST2.304-81TypeA-Regular.ttf",
+    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
+    "GOST 2.304-81 Type B Slanted": "GOST2.304-81TypeB-Slanted.ttf",
+    "GOST 2.304-81 Type A Slanted": "GOST2.304-81TypeA-Slanted.ttf",
+    "GOST2304TypeASlanted": "GOST2304TypeASlanted-Regular.ttf",
+    "GOST2304TypeBSlanted": "GOST2304TypeBSlanted-Regular.ttf",
+}
+_FONT_METRIC_CACHE = {}
+
+
+def _font_metrics(family):
+    """Метрики TTF из assets/font (для проверки ширины текста в графах штампа)."""
+    if family in _FONT_METRIC_CACHE:
+        return _FONT_METRIC_CACHE[family]
+    fn = FONT_FILES.get(family)
+    data = None
+    if fn:
+        here = Path(__file__).resolve().parent
+        cands = [here.parent / "assets" / "font" / fn,
+                 here.parent.parent / "engineering-frame" / "assets" / "font" / fn,
+                 here.parent.parent / "gost-check" / "assets" / "font" / fn]
+        for p in cands:
+            if p.exists():
+                try:
+                    from fontTools.ttLib import TTFont
+                    f = TTFont(str(p))
+                    data = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
+                except Exception:
+                    data = None
+                break
+    _FONT_METRIC_CACHE[family] = data
+    return data
+
+
+def text_width_px(text, family, fs):
+    m = _font_metrics(family)
+    if not m:
+        return None
+    cmap, hmtx, upm = m
+    adv = 0.0
+    for ch in str(text):
+        g = cmap.get(ord(ch))
+        adv += hmtx[g][0] if g is not None else upm * 0.55
+    return adv / upm * fs
 
 
 def mm(px):
@@ -80,7 +127,8 @@ def is_gray(rgb):
 
 class Validator:
     def __init__(self, path, kind="block", standalone=False, font=DEFAULT_FONT,
-                 allow_multiple_ends=False, gost_edition="auto", fail_on="any"):
+                 allow_multiple_ends=False, gost_edition="auto", fail_on="any",
+                 allow_synthetic_italic=False):
         self.path = Path(path)
         self.kind = kind
         self.standalone = standalone
@@ -88,6 +136,7 @@ class Validator:
         self.allow_multiple_ends = allow_multiple_ends
         self.requested_edition = gost_edition
         self.fail_on = fail_on
+        self.allow_synthetic_italic = allow_synthetic_italic
         self.gost_edition = ""
         self._edition_warned = False
         self.errors = []
@@ -146,6 +195,7 @@ class Validator:
                 self.content_layer_ids.add(l.get("id"))
         if not self.content_layer_ids:
             self.content_layer_ids = {l.get("id") for l in self.layers}
+        self._title_segs_key = None
         self.detect_frame_geometry()
 
     # --- геометрия с учётом вложенности (группы/контейнеры/swimlane) ---
@@ -315,6 +365,141 @@ class Validator:
                         ids.add(cid)
         self.frame_geom_ids = ids
 
+    def _title_segments(self):
+        """Сплошные горизонтальные/вертикальные отрезки в области штампа (мм от левого нижнего угла)."""
+        tr = self.detected.get("title_rect")
+        if not tr:
+            return []
+        if getattr(self, "_title_segs_key", None) == tr:
+            return self._title_segs
+        x0, y0, wp, hp = tr
+        x0m, y0m, wm, hm = mm(x0), mm(y0), mm(wp), mm(hp)
+        segs = [("H", 0.0, 0.0, wm), ("H", round(hm, 2), 0.0, wm),
+                ("V", 0.0, 0.0, hm), ("V", round(wm, 2), 0.0, hm)]
+
+        def add(orient, coord_px, a_px, b_px, dashed):
+            if dashed:
+                return
+            if orient == "H":
+                c = mm(coord_px) - y0m
+                a, b = mm(a_px) - x0m, mm(b_px) - x0m
+                if -1.5 <= c <= hm + 1.5 and max(a, b) >= -1.5 and min(a, b) <= wm + 1.5:
+                    segs.append(("H", round(c, 2), round(min(a, b), 2), round(max(a, b), 2)))
+            else:
+                c = mm(coord_px) - x0m
+                a, b = mm(a_px) - y0m, mm(b_px) - y0m
+                if -1.5 <= c <= wm + 1.5 and max(a, b) >= -1.5 and min(a, b) <= hm + 1.5:
+                    segs.append(("V", round(c, 2), round(min(a, b), 2), round(max(a, b), 2)))
+
+        for c in self.cells:
+            st = parse_style(c.get("style") or "")
+            raw = c.get("style") or ""
+            if raw.strip().startswith(("text;", "edgeLabel;")):
+                continue
+            if str(st.get("dashed", "")).lower() in ("1", "true"):
+                continue
+            if c.get("edge") == "1":
+                g = c.find("mxGeometry")
+                pts = {}
+                if g is not None:
+                    for p in g.iter("mxPoint"):
+                        a = p.get("as")
+                        if a in ("sourcePoint", "targetPoint"):
+                            try:
+                                pts[a] = (float(p.get("x", 0) or 0), float(p.get("y", 0) or 0))
+                            except ValueError:
+                                pass
+                if len(pts) != 2:
+                    continue
+                (xa, ya), (xb, yb) = pts["sourcePoint"], pts["targetPoint"]
+                if abs(xa - xb) <= 0.5:
+                    add("V", xa, ya, yb, False)
+                elif abs(ya - yb) <= 0.5:
+                    add("H", ya, xa, xb, False)
+            elif c.get("vertex") == "1":
+                fill = str(st.get("fillColor", "")).lower()
+                stroke = str(st.get("strokeColor", "none")).lower()
+                if fill not in ("none", "transparent", "") or stroke in ("none", "transparent", ""):
+                    continue
+                if st.get("shape") not in (None, "rectangle"):
+                    continue
+                x, y, w, h = self.geometry(c)
+                if None in (x, y, w, h):
+                    continue
+                add("H", y, x, x + w, False)
+                add("H", y + h, x, x + w, False)
+                add("V", x, y, y + h, False)
+                add("V", x + w, y, y + h, False)
+        self._title_segs_key = tr
+        self._title_segs = segs
+        return segs
+
+    def _frame_cell_for(self, cx_px, cy_px):
+        """Ближайшая ячейка сетки штампа вокруг точки (px), иначе None."""
+        tr = self.detected.get("title_rect")
+        if not tr:
+            return None
+        x0m, y0m, wm, hm = mm(tr[0]), mm(tr[1]), mm(tr[2]), mm(tr[3])
+        cx, cy = mm(cx_px) - x0m, mm(cy_px) - y0m
+        if not (-1.0 <= cx <= wm + 1.0 and -1.0 <= cy <= hm + 1.0):
+            return None
+        segs = self._title_segments()
+        tol = 0.9
+        lefts = [s[1] for s in segs if s[0] == "V" and s[1] <= cx - 0.3
+                 and min(s[2], s[3]) - tol <= cy <= max(s[2], s[3]) + tol]
+        rights = [s[1] for s in segs if s[0] == "V" and s[1] >= cx + 0.3
+                  and min(s[2], s[3]) - tol <= cy <= max(s[2], s[3]) + tol]
+        tops = [s[1] for s in segs if s[0] == "H" and s[1] <= cy - 0.3
+                and min(s[2], s[3]) - tol <= cx <= max(s[2], s[3]) + tol]
+        bots = [s[1] for s in segs if s[0] == "H" and s[1] >= cy + 0.3
+                and min(s[2], s[3]) - tol <= cx <= max(s[2], s[3]) + tol]
+        if not (lefts and rights and tops and bots):
+            return None
+        cw = (min(rights) - max(lefts)) * K
+        ch = (min(bots) - max(tops)) * K
+        if cw <= 0 or ch <= 0:
+            return None
+        return cw, ch
+
+    def check_stamp_grid(self):
+        """Ключевые линии сетки основной надписи (ГОСТ 2.104 форма 1/2а, редакция 2006/2023)."""
+        tr = self.detected.get("title_rect")
+        if not tr:
+            return
+        th = self.detected.get("title_h") or 0.0
+        if abs(th - 55.0) <= 2.0:
+            form = "1"
+            req = [("H", y, 0, 65) for y in (5, 10, 15, 20, 25, 30, 35, 40, 45, 50)]
+            req += [("H", 15, 65, 185), ("H", 20, 135, 185), ("H", 35, 135, 185),
+                    ("H", 40, 65, 185)]
+            req += [("V", 7, 0, 25), ("V", 17, 0, 55), ("V", 40, 0, 55), ("V", 55, 0, 55),
+                    ("V", 65, 0, 55), ("V", 135, 15, 55), ("V", 140, 20, 35),
+                    ("V", 145, 20, 35), ("V", 150, 15, 35), ("V", 155, 35, 40),
+                    ("V", 167, 15, 35)]
+            if self.gost_edition == "2023":
+                req += [("H", 5, 175, 185), ("V", 175, 0, 15)]
+        elif abs(th - 15.0) <= 2.0:
+            form = "2а"
+            req = [("H", 5, 0, 65), ("H", 10, 0, 65),
+                   ("V", 7, 0, 15), ("V", 17, 0, 15), ("V", 40, 0, 15), ("V", 55, 0, 15),
+                   ("V", 65, 0, 15)]
+            if self.gost_edition == "2023":
+                req += [("H", 5, 165, 175), ("H", 5, 175, 185),
+                        ("V", 165, 0, 15), ("V", 175, 0, 15)]
+            else:
+                req += [("H", 5, 175, 185), ("V", 175, 0, 15)]
+        else:
+            return
+        segs = self._title_segments()
+        for orient, coord, a, b in req:
+            ok = any(s[0] == orient and abs(s[1] - coord) <= 0.7
+                     and s[2] <= a + 0.8 and s[3] >= b - 0.8 for s in segs)
+            if not ok:
+                self.err("штамп: отсутствует/не сплошная линия сетки (форма %s): %s %.0f мм, "
+                         "%.0f…%.0f мм от левого нижнего угла штампа (ГОСТ 2.104)"
+                         % (form, "горизонтальная" if orient == "H" else "вертикальная",
+                            coord, a, b), code="stamp-grid")
+
     def runs(self):
         try:
             self.pages = load_pages(self.path)
@@ -350,6 +535,10 @@ class Validator:
                 self.check_block_structure()
             elif self.kind == "er":
                 self.check_er_structure()
+            elif self.kind == "demo":
+                self.check_demo_structure()
+            elif self.kind == "drawing":
+                self.check_drawing_dimensions()
             if multi:
                 label = "[лист %d: %s] " % (idx, page["name"])
                 for lst, start in ((self.errors, e0), (self.warnings, w0), (self.info, i0)):
@@ -392,20 +581,50 @@ class Validator:
                          % (c.get("id"), ff, self.font), code="font-family")
             fstyle = str(st.get("fontStyle", "0")).strip()
             if self.font == DEFAULT_FONT and fstyle not in ("0", ""):
-                self.err("элемент %s: fontStyle=%s — OpenGOST type B Regular прямой; "
-                         "допустим fontStyle=0, синтетический курсив/жирный не использовать"
-                         % (c.get("id"), fstyle), cat="style", code="font-style")
+                if fstyle == "2" and self.allow_synthetic_italic:
+                    self.warn("элемент %s: fontStyle=2 — синтетический курсив для прямого "
+                              "OpenGOST type B, разрешён по явному согласию пользователя "
+                              "(--allow-synthetic-italic); лучше установить реальный наклонный TTF"
+                              % c.get("id"), cat="style", code="font-style")
+                else:
+                    self.err("элемент %s: fontStyle=%s — OpenGOST type B Regular прямой; "
+                             "допустим fontStyle=0, синтетический курсив/жирный не использовать"
+                             % (c.get("id"), fstyle), cat="style", code="font-style")
             try:
                 fs = float(st.get("fontSize", 12))
             except ValueError:
                 fs = 12.0
             if is_frame:
-                if fs < 10.0:
-                    self.err("элемент рамки %s: кегль %s px нечитаем (минимум ~10 px ≈ 7,2 pt)"
+                h_mm, _row_px = font_size_in_row(fs)
+                if h_mm is None:
+                    self.err("элемент рамки %s: кегль %s px не из ряда ГОСТ 2.304-81 "
+                             "(1,8; 2,5; 3,5; 5; 7; 10; 14; 20; 28; 40 мм)"
                              % (c.get("id"), st.get("fontSize")), code="font-size")
-                elif fs < 14.0:
-                    self.warn("элемент рамки %s: текст ужат до %s px (проверьте читаемость)"
-                              % (c.get("id"), fs), cat="style", code="font-size")
+                elif h_mm == 1.8:
+                    self.warn("элемент рамки %s: кегль 1,8 мм (≈12 px) — минимальный по ГОСТ 2.304-81 "
+                              "(только тип Б), проверьте читаемость" % c.get("id"),
+                              cat="style", code="font-size")
+                # ширина текста в графе штампа по метрикам выбранного шрифта
+                x, y, w, h = self.geometry(c)
+                if w and h:
+                    clean = self.strip_html(value)
+                    lines = [ln for ln in clean.splitlines()] or [clean]
+                    tw = text_width_px(max(lines, key=len), self.font, fs)
+                    if tw is not None and tw > w + 1.0:
+                        self.err("элемент рамки %s: текст «%s» шире графы (%.1f мм при ширине %.1f мм "
+                                 "по метрикам %s)" % (c.get("id"), clean[:40], mm(tw), mm(w), self.font),
+                                 code="text-overflow")
+                    cell = self._frame_cell_for(x + w / 2.0, y + h / 2.0)
+                    if cell:
+                        # одна строка — видимая высота глифов (≈0,85 em), несколько — набор 1,15 em
+                        text_h = fs * 0.85 if len(lines) == 1 else len(lines) * fs * 1.15
+                        if text_h > cell[1] + 1.5:
+                            self.err("элемент рамки %s: %d строк текста не помещаются по высоте в графу "
+                                     "%.1f мм" % (c.get("id"), len(lines), mm(cell[1])),
+                                     code="text-overflow")
+                    elif len(lines) > 1 and len(lines) * fs * 1.15 > h + 1.5:
+                        self.err("элемент рамки %s: %d строк текста не помещаются по высоте в графу "
+                                 "%.1f мм" % (c.get("id"), len(lines), mm(h)), code="text-overflow")
             else:
                 h_mm, px_row = font_size_in_row(fs)
                 if h_mm is None:
@@ -451,9 +670,11 @@ class Validator:
                 self.err("элемент %s: градиент gradientColor=%s запрещён" % (cid, grad),
                          cat="style", code="gradient")
             shape_val = str(st.get("shape", ""))
-            if (shape_val == "image" or "image=" in (c.get("style") or "")
-                    or shape_val.startswith("mxgraph.") or shape_val.startswith("stencil(")):
-                self.err("элемент %s: растровая картинка/стенсил-иконка (%s) запрещена в ГОСТ-графике"
+            is_image = (shape_val == "image" or "image=" in (c.get("style") or "")
+                        or shape_val.startswith("mxgraph.") or shape_val.startswith("stencil("))
+            if is_image and self.kind != "demo":
+                self.err("элемент %s: растровая картинка/стенсил-иконка (%s) запрещена в ГОСТ-графике "
+                         "(для листа «Примеры интерфейсов» используйте --kind demo)"
                          % (cid, shape_val or "image"), cat="style", code="stencil")
             # цвета
             for key, label in (("fillColor", "заливка"), ("strokeColor", "линия"), ("fontColor", "текст")):
@@ -551,6 +772,7 @@ class Validator:
                           "(engineering-frame)", cat="style", code="no-frame-layer")
             if has_title:
                 self.check_title_fields(wmm, hmm, title_h)
+                self.check_stamp_grid()
                 # в расширенной форме 1/2а строка 31/32 лежит под основной надписью
                 if abs((det.get("title_bottom_mm") or 0) - (hmm - 10.0)) <= 2.0:
                     row = []
@@ -1101,6 +1323,170 @@ class Validator:
                              % (e1.get("id"), e2.get("id")),
                              cat="style", code="line-cross")
 
+    def check_drawing_dimensions(self):
+        """Базовые проверки размерных линий по ГОСТ 2.307-68 (пп. 2.1, 2.5, 2.9, 2.10, 2.23)."""
+        DIM_RE = re.compile(r"^\s*[∅⌀ØRrM]?\s*\d+(?:[.,]\d+)?(?:\s*[±+\-]\s*\d+(?:[.,]\d+)?)?"
+                            r"(?:\s*[x×*]\s*\d+(?:[.,]\d+)?)?\s*°?\s*(?:мм)?\s*$")
+
+        def edge_points(e):
+            g = e.find("mxGeometry")
+            if g is None:
+                return None
+            sp = tp = None
+            for p in g.findall("mxPoint"):
+                a = p.get("as")
+                try:
+                    xy = (float(p.get("x", 0) or 0), float(p.get("y", 0) or 0))
+                except ValueError:
+                    continue
+                if a == "sourcePoint":
+                    sp = xy
+                elif a == "targetPoint":
+                    tp = xy
+            if sp is None or tp is None:
+                return None
+            wps = []
+            arr = g.find("Array")
+            if arr is not None:
+                for p in arr.findall("mxPoint"):
+                    try:
+                        wps.append((float(p.get("x", 0) or 0), float(p.get("y", 0) or 0)))
+                    except ValueError:
+                        pass
+            return [sp] + wps + [tp]
+
+        content_edges = [c for c in self.cells if c.get("edge") == "1"
+                         and self.in_layer(c, self.content_layer_ids) and not self.is_frame(c)]
+        dims = []
+        dim_ids = set()
+        other_lines = []
+        for e in content_edges:
+            eid = e.get("id")
+            val = self.strip_html(e.get("value") or "").strip()
+            st = parse_style(e.get("style") or "")
+            sa = str(st.get("startArrow", "")).strip()
+            ea = str(st.get("endArrow", "")).strip()
+            has_both = sa not in ("", "none") and ea not in ("", "none")
+            label_dim = bool(DIM_RE.match(val))
+            if not (label_dim or (has_both and re.search(r"\d", val))):
+                if sa in ("", "none") and ea in ("", "none") and not val:
+                    pts = edge_points(e)
+                    if pts and len(pts) == 2:
+                        other_lines.append((eid, pts[0], pts[1]))
+                continue
+            pts = edge_points(e)
+            if not pts or len(pts) < 2:
+                continue
+            dim_ids.add(eid)
+            if not has_both:
+                self.err("чертёж: размерная линия %s («%s») должна быть ограничена стрелками с обоих "
+                         "концов (ГОСТ 2.307-68 п. 2.5)" % (eid, val or "?"), code="dimension-arrow")
+            if not re.search(r"\d", val):
+                self.err("чертёж: у размерной линии %s нет размерного числа (ГОСТ 2.307-68 п. 2.1)" % eid,
+                         code="dimension-label")
+            elif val:
+                self._check_label_offset(e, val, prefix="чертёж: ")
+            p0, p1 = pts[0], pts[-1]
+            straight = True
+            for a, b in zip(pts, pts[1:]):
+                cross = (b[0] - a[0]) * (p1[1] - p0[1]) - (b[1] - a[1]) * (p1[0] - p0[0])
+                if abs(cross) > 1.0 and abs(p1[0] - p0[0]) + abs(p1[1] - p0[1]) > 0.5:
+                    straight = False
+                    break
+            dims.append({"e": e, "id": eid, "p0": p0, "p1": p1, "val": val,
+                         "straight": straight, "st": st})
+        # 2.9: выносные линии выходят за концы стрелок размерной линии на 1…5 мм
+        for d in dims:
+            if not d["straight"]:
+                continue
+            (x1, y1), (x2, y2) = d["p0"], d["p1"]
+            horizontal = abs(y1 - y2) <= 0.5
+            vertical = abs(x1 - x2) <= 0.5
+            if not (horizontal or vertical):
+                continue
+            if horizontal:
+                y = (y1 + y2) / 2.0
+                ends = (min(x1, x2), max(x1, x2))
+                ext = []
+                for _eid, a, b in other_lines:
+                    if abs(a[0] - b[0]) <= 0.5:
+                        ext.append((a[0], min(a[1], b[1]), max(a[1], b[1])))
+                for x_end in ends:
+                    close = [(lo, hi) for x, lo, hi in ext if abs(x - x_end) <= 2.0]
+                    touching = [(lo, hi) for lo, hi in close if lo <= y + 2.0 and hi >= y - 2.0]
+                    if not touching:
+                        continue
+                    lo = min(lo for lo, _ in touching)
+                    hi = max(hi for _, hi in touching)
+                    protr = min(abs(y - lo), abs(y - hi)) * 0.254
+                    if not (1.0 - 0.35 <= protr <= 5.0 + 0.35):
+                        self.err("чертёж: выносная линия у конца размерной линии %s выходит за стрелку на "
+                                 "%.1f мм — по ГОСТ 2.307-68 п. 2.9 должно быть 1…5 мм"
+                                 % (d["id"], protr), code="dimension-extension")
+            else:
+                x = (x1 + x2) / 2.0
+                ends = (min(y1, y2), max(y1, y2))
+                ext = []
+                for _eid, a, b in other_lines:
+                    if abs(a[1] - b[1]) <= 0.5:
+                        ext.append((a[1], min(a[0], b[0]), max(a[0], b[0])))
+                for y_end in ends:
+                    close = [(lo, hi) for y, lo, hi in ext if abs(y - y_end) <= 2.0]
+                    touching = [(lo, hi) for lo, hi in close if lo <= x + 2.0 and hi >= x - 2.0]
+                    if not touching:
+                        continue
+                    lo = min(lo for lo, _ in touching)
+                    hi = max(hi for _, hi in touching)
+                    protr = min(abs(x - lo), abs(x - hi)) * 0.254
+                    if not (1.0 - 0.35 <= protr <= 5.0 + 0.35):
+                        self.err("чертёж: выносная линия у конца размерной линии %s выходит за стрелку на "
+                                 "%.1f мм — по ГОСТ 2.307-68 п. 2.9 должно быть 1…5 мм"
+                                 % (d["id"], protr), code="dimension-extension")
+        # 2.10: расстояние между параллельными размерными линиями ≥ 7 мм
+        groups = {"H": [], "V": []}
+        for d in dims:
+            if not d["straight"]:
+                continue
+            (x1, y1), (x2, y2) = d["p0"], d["p1"]
+            if abs(y1 - y2) <= 0.5:
+                groups["H"].append((d["id"], (y1 + y2) / 2.0, min(x1, x2), max(x1, x2)))
+            elif abs(x1 - x2) <= 0.5:
+                groups["V"].append((d["id"], (x1 + x2) / 2.0, min(y1, y2), max(y1, y2)))
+        for orient, items in groups.items():
+            for i in range(len(items)):
+                id1, c1, a1, b1 = items[i]
+                for j in range(i + 1, len(items)):
+                    id2, c2, a2, b2 = items[j]
+                    if min(b1, b2) - max(a1, a2) <= 1.0:
+                        continue
+                    dist = abs(c1 - c2) * 0.254
+                    if dist < 7.0 - 0.3:
+                        self.err("чертёж: параллельные размерные линии %s и %s на расстоянии %.1f мм — "
+                                 "по ГОСТ 2.307-68 п. 2.10 минимально 7 мм" % (id1, id2, dist),
+                                 code="dimension-spacing")
+
+    def check_demo_structure(self):
+        """Лист «Примеры интерфейсов»: растровые изображения допустимы, но у каждого должна быть
+        подпись «Рисунок N – …» под изображением (ГОСТ 7.32-2017 п. 6.5 для отчёта)."""
+        content = [c for c in self.cells if c.get("vertex") == "1"
+                   and self.in_layer(c, self.content_layer_ids) and not self.is_frame(c)]
+        images, texts = [], []
+        for c in content:
+            st = parse_style(c.get("style") or "")
+            x, y, w, h = self.geometry(c)
+            if None in (x, y, w, h):
+                continue
+            if str(st.get("shape", "")) == "image" or "image=" in (c.get("style") or ""):
+                images.append((c, x, y, w, h))
+            elif (c.get("value") or "").strip():
+                texts.append((self.strip_html(c.get("value")).strip(), x, y, w, h))
+        for c, x, y, w, h in images:
+            below = [(t, tx, ty, tw, th) for t, tx, ty, tw, th in texts
+                     if tx + tw > x and tx < x + w and y + h - 2 <= ty <= y + h + 120]
+            if not any(t.casefold().startswith("рисунок") for t, tx, ty, tw, th in below):
+                self.warn("изображение %s без подписи «Рисунок N – Название» под ним "
+                          "(ГОСТ 7.32-2017 п. 6.5)" % c.get("id"), cat="style", code="image-caption")
+
     def check_er_structure(self):
         """ER-схема: одна нотация на схему, связи привязаны, таблицы не пересекаются."""
         ER_ARROWS = {"ERone", "ERmandOne", "ERmany", "ERoneToMany", "ERzeroToOne", "ERzeroToMany"}
@@ -1330,10 +1716,13 @@ class Validator:
 def main():
     p = argparse.ArgumentParser(description="Валидатор Draw.io по ГОСТ / анти-слоп")
     p.add_argument("file", help=".drawio файл")
-    p.add_argument("--kind", choices=["block", "scheme", "drawing", "er"], default="block")
+    p.add_argument("--kind", choices=["block", "scheme", "drawing", "er", "demo"], default="block")
     p.add_argument("--standalone", action="store_true", help="самостоятельный документ ЕСКД (рамка обязательна)")
     p.add_argument("--font", default=DEFAULT_FONT, help="допустимое семейство шрифта")
     p.add_argument("--allow-multiple-ends", action="store_true", help="разрешить несколько «Конец»")
+    p.add_argument("--allow-synthetic-italic", action="store_true",
+                   help="разрешить синтетический fontStyle=2 для прямого OpenGOST type B "
+                        "(предупреждение вместо ошибки) — только по явному согласию пользователя")
     p.add_argument("--json", action="store_true", help="вывод в JSON (компактно для агента)")
     p.add_argument("--brief", action="store_true", help="краткий вывод: только ошибки/предупреждения и итог")
     p.add_argument("--gost-edition", choices=["auto", "2006", "2023"], default="auto",
@@ -1343,7 +1732,7 @@ def main():
                         "нарушениях ГОСТ/методички (стиль не блокирует приёмку)")
     args = p.parse_args()
     v = Validator(args.file, args.kind, args.standalone, args.font, args.allow_multiple_ends,
-                  args.gost_edition, args.fail_on)
+                  args.gost_edition, args.fail_on, args.allow_synthetic_italic)
     v.runs()
     sys.exit(v.report(args.json, args.brief))
 
