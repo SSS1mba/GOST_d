@@ -114,7 +114,8 @@ class FrameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root1 = run_frame(["--format", "A4", "--orientation", "portrait", "--form", "1",
                                "--designation", "К.Р. 24КИ09026 - 01 91 01",
-                               "--title", "Логическая схема БД"], tmp)
+                               "--title", "Логическая схема БД", "--org", "КФ МГТУ",
+                               "--razrab", "Иванов И.И."], tmp)
             m1 = root1.find(".//mxGraphModel")
             self.assertTrue(close(float(m1.get("pageWidth")), 210 * K, 0.05))
             self.assertTrue(close(float(m1.get("pageHeight")), 297 * K, 0.05))
@@ -126,7 +127,8 @@ class FrameTests(unittest.TestCase):
             root1b = run_frame(["--format", "A4", "--orientation", "portrait", "--form", "1",
                                 "--gost", "ГОСТ 2.104-2006",
                                 "--designation", "К.Р. 24КИ09026 - 01 91 01",
-                                "--title", "Логическая схема БД"], tmp)
+                                "--title", "Логическая схема БД", "--org", "КФ МГТУ",
+                                "--razrab", "Иванов И.И."], tmp)
             vals1b = [c.get("value") for c in root1b.iter("mxCell")]
             self.assertNotIn("1", vals1b)
             self.assertIn("1:1", vals1b)
@@ -160,7 +162,8 @@ class FrameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = run_frame(["--format", "A2", "--orientation", "landscape", "--form", "1",
                               "--designation", "К.Р. 123456 - 01 00 00",
-                              "--title", "Тест", "--font-file", str(Path(tmp) / "missing.ttf")], tmp)
+                              "--title", "Тест", "--org", "КФ МГТУ", "--razrab", "Иванов И.И.",
+                              "--font-file", str(Path(tmp) / "missing.ttf")], tmp)
             m = root.find(".//mxGraphModel")
             self.assertTrue(close(float(m.get("pageWidth")), 594 * K, 0.05))
             self.assertTrue(close(float(m.get("pageHeight")), 420 * K, 0.05))
@@ -173,6 +176,7 @@ class FrameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = run_frame(["--format", "A3", "--orientation", "landscape", "--form", "1",
                               "--designation", "К.Р. 000001 - 01 01 01", "--title", "Схема",
+                              "--org", "КФ МГТУ", "--razrab", "Иванов И.И.",
                               "--sheet", "1", "--total-sheets", "3"], tmp)
             vals = [c.get("value") for c in root.iter("mxCell")]
             self.assertIn("1", vals)
@@ -181,28 +185,39 @@ class FrameTests(unittest.TestCase):
             root2 = run_frame(["--format", "A3", "--orientation", "landscape", "--form", "1",
                                "--gost", "ГОСТ 2.104-2006",
                                "--designation", "К.Р. 000001 - 01 01 01", "--title", "Схема",
+                               "--org", "КФ МГТУ", "--razrab", "Иванов И.И.",
                                "--sheet", "1", "--total-sheets", "1"], tmp)
             vals2 = [c.get("value") for c in root2.iter("mxCell")]
             self.assertIn("1", vals2)
 
     def test_frame_fields_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
-            r = run_cmd(["--form", "1", "--designation", "X", "--title", "Y",
-                         "--sheet", "2", "--total-sheets", "1"], tmp)
+            base = ["--form", "1", "--designation", "X", "--title", "Y",
+                    "--org", "Z", "--razrab", "Иванов И.И."]
+            r = run_cmd(base + ["--sheet", "2", "--total-sheets", "1"], tmp)
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("не может быть больше", r.stderr)
-            r2 = run_cmd(["--form", "1", "--designation", "X", "--title", "Y", "--scale", ""], tmp)
+            r2 = run_cmd(base + ["--scale", ""], tmp)
             self.assertNotEqual(r2.returncode, 0)
             self.assertIn("scale", r2.stderr)
-            r3 = run_cmd(["--form", "1", "--designation", "X", "--title", "Y", "--scale", "1/1"], tmp)
+            r3 = run_cmd(base + ["--scale", "1/1"], tmp)
             self.assertNotEqual(r3.returncode, 0)
+            # без ФИО/организации скрипт требует данные у пользователя
+            r4 = run_cmd(["--form", "1", "--designation", "X", "--title", "Y"], tmp)
+            self.assertNotEqual(r4.returncode, 0)
+            self.assertIn("спросите данные у пользователя", r4.stderr)
+            # осознанно пустые поля — только с --allow-empty-fields
+            r5 = run_cmd(["--form", "1", "--designation", "X", "--title", "Y",
+                          "--allow-empty-fields"], tmp)
+            self.assertEqual(r5.returncode, 0, r5.stderr + r5.stdout)
 
     def test_editions_full_form_and_portrait_graph26(self):
         with tempfile.TemporaryDirectory() as tmp:
             # 2023: графа 35 «Вер.» есть; 2006 — нет
             r23 = run_frame(["--format", "A3", "--orientation", "landscape", "--form", "1",
                              "--gost", "ГОСТ Р 2.104-2023", "--designation", "К.Р. 1 - 01",
-                             "--title", "Схема", "--org", "КФ МГТУ", "--version", "2"], tmp)
+                             "--title", "Схема", "--org", "КФ МГТУ", "--razrab", "Иванов И.И.",
+                             "--version", "2"], tmp)
             v23 = [c.get("value") for c in r23.iter("mxCell")]
             self.assertIn("Вер.", v23)
             self.assertIn("2", v23)
@@ -213,14 +228,14 @@ class FrameTests(unittest.TestCase):
                 self.assertIn(lbl, v23)
             r06 = run_frame(["--format", "A3", "--orientation", "landscape", "--form", "1",
                              "--gost", "ГОСТ 2.104-2006", "--designation", "К.Р. 1 - 01",
-                             "--title", "Схема", "--org", "КФ МГТУ"], tmp)
+                             "--title", "Схема", "--org", "КФ МГТУ", "--razrab", "Иванов И.И."], tmp)
             v06 = [c.get("value") for c in r06.iter("mxCell")]
             self.assertNotIn("Вер.", v06)
             self.assertIn("Копировал", v06)
             # портрет A3: полоса 26-29/34 вертикально справа сверху, текст графы 26 повёрнут на 90°
             rp = run_frame(["--format", "A3", "--orientation", "portrait", "--form", "1",
                             "--gost", "ГОСТ Р 2.104-2023", "--designation", "К.Р. 1 - 01",
-                            "--title", "Схема", "--org", "КФ МГТУ"], tmp)
+                            "--title", "Схема", "--org", "КФ МГТУ", "--razrab", "Иванов И.И."], tmp)
             frame = [c for c in rp.iter("mxCell") if c.get("parent") == "frame-layer"]
             rot90 = [c for c in frame if "rotation=90" in (c.get("style") or "")]
             self.assertGreaterEqual(len(rot90), 1)
@@ -247,7 +262,7 @@ class FrameTests(unittest.TestCase):
                 "defaults": {
                     "format": "A3", "orientation": "landscape",
                     "designation": "К.Р. 24КИ09026 - 01 91 01",
-                    "scale": "1:1", "org": ["КФ МГТУ"],
+                    "scale": "1:1", "org": ["КФ МГТУ"], "razrab": "Иванов И.И.",
                 },
                 "sheets": [
                     {"title": "Схема 1", "filename": "sheet-01.drawio"},

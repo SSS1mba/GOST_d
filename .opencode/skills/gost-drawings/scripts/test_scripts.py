@@ -252,7 +252,8 @@ class Tests(unittest.TestCase):
             "layout": {"row_pitch": 88, "col_pitch": 300},
             "frame": {"form": "1", "designation": "К.Р. 000000 - 01 01 01",
                       "title": "Высокая схема", "scale": "1:1",
-                      "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ"},
+                      "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ",
+                      "razrab": "Иванов И.И."},
             "nodes": nodes, "edges": edges,
         }
         sp = self.dir / "tall.json"
@@ -278,7 +279,8 @@ class Tests(unittest.TestCase):
         spec.update({
             "format": "A3", "orientation": "landscape",
             "frame": {"form": "1", "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
-                      "scale": "", "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ"},
+                      "scale": "", "sheet": "1", "total_sheets": "1", "org": "КФ МГТУ",
+                      "razrab": "Иванов И.И."},
         })
         sp = self.dir / "nofields.json"
         sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
@@ -391,7 +393,8 @@ class Tests(unittest.TestCase):
         spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
         spec.update({"format": "A3", "orientation": "landscape"})
         frame = {"form": "1", "designation": "К.Р. 000000 - 01 01 01",
-                 "title": "Пример схемы", "org": "КФ МГТУ", "scale": "1:1"}
+                 "title": "Пример схемы", "org": "КФ МГТУ", "razrab": "Иванов И.И.",
+                 "scale": "1:1"}
         if frame_extra:
             frame.update(frame_extra)
         spec["frame"] = frame
@@ -677,7 +680,8 @@ class Tests(unittest.TestCase):
         spec.update({"format": "A3", "orientation": "landscape",
                      "frame": {"form": "1", "gost": "ГОСТ 2.104-2006",
                                "designation": "К.Р. 000000 - 01 01 01",
-                               "title": "Схема", "org": "КФ МГТУ", "scale": "1:1"}})
+                               "title": "Схема", "org": "КФ МГТУ", "razrab": "Иванов И.И.",
+                               "scale": "1:1"}})
         sp = self.dir / "f2006.json"
         sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
         out = self.dir / "f2006.drawio"
@@ -703,7 +707,7 @@ class Tests(unittest.TestCase):
         spec2 = json.loads(json.dumps(spec))
         spec2["frame"] = {"form": "2a", "gost": "ГОСТ Р 2.104-2023", "sheet": "2",
                           "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
-                          "org": "КФ МГТУ", "scale": "1:1"}
+                          "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"}
         sp2 = self.dir / "f2a.json"
         sp2.write_text(json.dumps(spec2, ensure_ascii=False), encoding="utf-8")
         out3 = self.dir / "f2a.drawio"
@@ -715,7 +719,7 @@ class Tests(unittest.TestCase):
         spec3["orientation"] = "portrait"
         spec3["frame"] = {"form": "1", "gost": "ГОСТ Р 2.104-2023",
                           "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
-                          "org": "КФ МГТУ", "scale": "1:1"}
+                          "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"}
         sp3 = self.dir / "fport.json"
         sp3.write_text(json.dumps(spec3, ensure_ascii=False), encoding="utf-8")
         out4 = self.dir / "fport.drawio"
@@ -723,6 +727,43 @@ class Tests(unittest.TestCase):
         self.assertEqual(r5.returncode, 0, r5.stderr + r5.stdout)
         r6 = self.check(out4, "--kind", "block", "--standalone", "--brief", "--fail-on", "gost")
         self.assertEqual(r6.returncode, 0, r6.stdout + r6.stderr)
+
+    def test_basic_frame_and_reference_md(self):
+        spec = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        spec.update({"format": "A3", "orientation": "landscape",
+                     "frame": {"form": "1", "style": "basic", "gost": "ГОСТ Р 2.104-2023",
+                               "designation": "К.Р. 000000 - 01 01 01", "title": "Схема",
+                               "org": "КФ МГТУ", "razrab": "Иванов И.И.", "scale": "1:1"}})
+        sp = self.dir / "fbasic.json"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out = self.dir / "fbasic.drawio"
+        r = run([GEN, "--spec", sp, "--output", out])
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        vals = [c.get("value") for c in ET.parse(out).getroot().iter("mxCell")]
+        self.assertNotIn("Перв. примен.", vals)
+        self.assertNotIn("Инв. № подл.", vals)
+        model = ET.parse(out).getroot().find(".//mxGraphModel")
+        self.assertEqual(model.get("frameStyle"), "basic")
+        r2 = self.check(out, "--kind", "block", "--standalone", "--brief", "--fail-on", "gost")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        # reference.md с ГОСТами и ссылками
+        ref = HERE / "make_reference.py"
+        r3 = run([ref, out, "--kind", "block", "--outdir", self.dir / "gost_result",
+                  "--methodology", "Тестовая методичка"])
+        self.assertEqual(r3.returncode, 0, r3.stderr + r3.stdout)
+        md = (self.dir / "gost_result" / "reference.md").read_text(encoding="utf-8")
+        for frag in ("ГОСТ Р 2.104-2023", "ГОСТ 19.701-90", "protect.gost.ru",
+                     "Упрощённая основная надпись", "Тестовая методичка", "Проверка"):
+            self.assertIn(frag, md)
+        # полная форма содержит левые графы
+        spec["frame"]["style"] = "full"
+        sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+        out2 = self.dir / "ffull.drawio"
+        r4 = run([GEN, "--spec", sp, "--output", out2])
+        self.assertEqual(r4.returncode, 0, r4.stderr + r4.stdout)
+        vals2 = [c.get("value") for c in ET.parse(out2).getroot().iter("mxCell")]
+        self.assertIn("Перв. примен.", vals2)
+        self.assertIn("Инв. № подл.", vals2)
 
     def test_er_generator_semantic_rules(self):
         def base_spec():

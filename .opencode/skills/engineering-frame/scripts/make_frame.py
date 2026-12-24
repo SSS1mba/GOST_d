@@ -35,13 +35,34 @@ def frame_edition(gost_value):
 
 
 def validate_frame_args(args):
-    """Обязательные поля штампа: масштаб, номер листа, число листов."""
+    """Обязательные поля штампа: масштаб, номер листа, число листов, реквизиты."""
     scale = (args.scale or "").strip()
     if not scale:
         raise ValueError("--scale (масштаб) обязателен (для схем/чертежей обычно 1:1)")
     if not SCALE_RE.match(scale):
         raise ValueError("--scale должен быть вида 1:1, 2:1, 1:2 (получено %r)" % scale)
     args.scale = scale
+
+    # Не выдумывать реквизиты за пользователя: без них скрипт останавливается,
+    # пока агент не спросит данные (или пользователь явно разрешит пустые поля).
+    if args.form == "1" and not getattr(args, "allow_empty_fields", False):
+        def has_text(v):
+            if isinstance(v, (list, tuple)):
+                return any(str(x).strip() for x in v)
+            return bool(str(v or "").strip())
+
+        required = [
+            ("designation", "обозначение документа (графа 2)"),
+            ("title", "наименование (графа 1)"),
+            ("org", "организация (графа 9)"),
+            ("razrab", "ФИО разработавшего (графы 10–11)"),
+        ]
+        missing = [label for attr, label in required if not has_text(getattr(args, attr, ""))]
+        if missing:
+            raise ValueError(
+                "не заполнены обязательные поля штампа: %s — спросите данные у пользователя "
+                "(не придумывайте ФИО/организацию); если поля должны остаться пустыми по решению "
+                "пользователя, передайте --allow-empty-fields" % "; ".join(missing))
 
     def parse_int(raw, name):
         try:
@@ -324,6 +345,9 @@ def build_frame(args):
     fb = FrameBuilder(w_mm, h_mm, args.font_family, metrics)
     edition = frame_edition(args.gost)
     fmt = args.format
+    frame_style = getattr(args, "frame_style", "full")
+    if frame_style not in ("full", "basic"):
+        raise ValueError("frame_style допустим только full или basic (получено %r)" % frame_style)
 
     # ---- внешняя рамка листа (ГОСТ 2.301-68: поля 20/5/5/5) ----
     fb.rect(20, 5, w_mm - 25, h_mm - 10, THICK)
@@ -333,23 +357,30 @@ def build_frame(args):
     # справа сверху (портретные форматы >А4): поворот 180° / 90° (табл. 1, гр. 26).
     vertical_band = args.form == "1" and args.format != "A4" and h_mm > w_mm
 
-    # ---- левые дополнительные графы 19-23 (и 24-25 для формы 1) ----
-    # На А4 поле 185 мм равно ширине внутренней рамки, поэтому полоса 12 мм
-    # размещается в левом поле для подшивки (x=8..20), иначе — у линии рамки.
-    strip_x = 8.0 if fmt == "A4" else 20.0
-    bottom_cells = [("Инв. № подл.", 25), ("Подп. и дата", 35), ("Взам. инв. №", 25),
-                    ("Инв. № дубл.", 25), ("Подп. и дата", 35)]  # 19..23 снизу вверх
-    # на форматах >А4 полоса 24-25 начинается под верхней полосой 26-29/34 (y=5+14)
-    top_start = 5.0
-    if args.form == "1" and fmt != "A4" and not vertical_band:
-        top_start = 19.0
-    if args.form == "1":
-        _strip(fb, metrics, strip_x,
-               [("Перв. примен.", 60), ("Справ. №", 60)],  # 25, 24 сверху вниз
-               bottom_cells, h_mm, top_start)
-    else:
-        _strip(fb, metrics, strip_x, None, bottom_cells, h_mm)
-    if args.form == "1":
+    if frame_style == "full":
+        # ---- левые дополнительные графы 19-23 (и 24-25 для формы 1) ----
+        # На А4 поле 185 мм равно ширине внутренней рамки, поэтому полоса 12 мм
+        # размещается в левом поле для подшивки (x=8..20), иначе — у линии рамки.
+        strip_x = 8.0 if fmt == "A4" else 20.0
+        bottom_cells = [("Инв. № подл.", 25), ("Подп. и дата", 35), ("Взам. инв. №", 25),
+                        ("Инв. № дубл.", 25), ("Подп. и дата", 35)]  # 19..23 снизу вверх
+        # на форматах >А4 полоса 24-25 начинается под верхней полосой 26-29/34 (y=5+14)
+        top_start = 5.0
+        if args.form == "1" and fmt != "A4" and not vertical_band:
+            top_start = 19.0
+        if args.form == "1":
+            _strip(fb, metrics, strip_x,
+                   [("Перв. примен.", 60), ("Справ. №", 60)],  # 25, 24 сверху вниз
+                   bottom_cells, h_mm, top_start)
+        else:
+            _strip(fb, metrics, strip_x, None, bottom_cells, h_mm)
+
+    if frame_style == "basic":
+        # упрощённая форма (по методичке/для рисунка): только графа 26
+        band_cells = [("26", 0.0, 0.0, 70.0, 7.0 if args.form == "1" else 14.0, False)]
+        if args.form != "1":
+            vertical_band = args.format != "A4" and h_mm > w_mm
+    elif args.form == "1":
         band_cells = [("26", 0.0, 0.0, 70.0, 7.0, False),
                       ("34", 0.0, 7.0, 70.0, 7.0, True),
                       ("27", 70.0, 0.0, 14.0, 14.0, False),
@@ -381,8 +412,9 @@ def build_frame(args):
         row_bottom_y = h_mm - 10.0
         y0 = row_bottom_y - 55.0
         fb.rect(x0, y0, 185, 55, THICK)
-        # строка 30 (индекс заказчика, пунктир)
-        fb.rect(x0 + 65, y0 - 8.0, 120.0, 8.0, THIN, dashed=True)
+        # строка 30 (индекс заказчика, пунктир) — только в полной форме
+        if frame_style == "full":
+            fb.rect(x0 + 65, y0 - 8.0, 120.0, 8.0, THIN, dashed=True)
         # строка 31/32 (копировал / формат)
         fb.line(x0, row_bottom_y, x0 + 185, row_bottom_y, THICK)
         fb.line(x0, row_bottom_y, x0, h_mm - 5.0, THICK)
@@ -580,7 +612,7 @@ def build_frame(args):
     return fb, w_mm, h_mm
 
 
-def write_drawio(fb, w_mm, h_mm, out_path, diagram_name, gost=""):
+def write_drawio(fb, w_mm, h_mm, out_path, diagram_name, gost="", frame_style="full"):
     mxfile = ET.Element("mxfile", {"host": "app.diagrams.net", "type": "device", "compressed": "false"})
     diagram = ET.SubElement(mxfile, "diagram", {"id": "gost-frame", "name": diagram_name})
     model = ET.SubElement(diagram, "mxGraphModel", {
@@ -589,6 +621,7 @@ def write_drawio(fb, w_mm, h_mm, out_path, diagram_name, gost=""):
         "pageScale": "1", "pageWidth": "%.2f" % mm(w_mm), "pageHeight": "%.2f" % mm(h_mm),
         "background": "#FFFFFF", "math": "0", "shadow": "0",
         "gost": str(gost or "ГОСТ Р 2.104-2023"),
+        "frameStyle": str(frame_style),
     })
     root = ET.SubElement(model, "root")
     ET.SubElement(root, "mxCell", {"id": "0"})
@@ -647,13 +680,15 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
             org=org,
             font_family=cfg.get("font_family", "OpenGOST type B"),
             font_file=cfg.get("font_file", str(default_font_file)),
+            allow_empty_fields=bool(cfg.get("allow_empty_fields", False)),
+            frame_style=cfg.get("frame_style", cfg.get("style", "full")),
         )
         validate_frame_args(ns)
         fb, w_mm, h_mm = build_frame(ns)
         name = "Рамка %s %s форма %s" % (ns.format, "ландшафт" if ns.orientation == "landscape" else "портрет", ns.form)
         out_name = cfg.get("filename") or ("sheet-%02d.drawio" % (idx + 1))
         out_path = outdir / out_name
-        write_drawio(fb, w_mm, h_mm, out_path, name, ns.gost)
+        write_drawio(fb, w_mm, h_mm, out_path, name, ns.gost, ns.frame_style)
         created.append(str(out_path))
         print("Created: %s (лист %d из %d, форма %s)" % (out_path, idx + 1, total, ns.form))
     return created
@@ -684,6 +719,11 @@ def main():
     p.add_argument("--org", action="append", default=[], help="строка организации; можно повторять")
     p.add_argument("--font-family", default="OpenGOST type B")
     p.add_argument("--font-file", default=str(default_font_file))
+    p.add_argument("--allow-empty-fields", action="store_true",
+                   help="осознанно разрешить пустые обозначение/наименование/организацию/Разраб. (только по решению пользователя)")
+    p.add_argument("--frame-style", choices=["full", "basic"], default="full",
+                   help="full — полная форма по приложению Б (19–25, 26–29/34, 30, 31/32); "
+                        "basic — упрощённая (ядро + 31/32 + только графа 26), по методичке")
     p.add_argument("--output", default="", help="куда сохранить один .drawio (обязателен без --manifest)")
     p.add_argument("--manifest", default="", help="JSON-манифест набора листов (пакетный режим)")
     p.add_argument("--outdir", default="", help="папка результатов для --manifest")
@@ -701,7 +741,7 @@ def main():
         validate_frame_args(args)
         fb, w_mm, h_mm = build_frame(args)
         name = "Рамка %s %s форма %s" % (args.format, "ландшафт" if args.orientation == "landscape" else "портрет", args.form)
-        write_drawio(fb, w_mm, h_mm, args.output, name, args.gost)
+        write_drawio(fb, w_mm, h_mm, args.output, name, args.gost, args.frame_style)
         print("Created:", args.output)
         print("Page: %.1f x %.1f mm; layers: Рамка / Содержимое; font: %s" % (w_mm, h_mm, args.font_family))
     except ValueError as exc:

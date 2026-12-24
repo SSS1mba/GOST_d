@@ -481,6 +481,8 @@ def build_frame_layer(frame_spec, fmt, orientation):
         org=[str(o) for o in org],
         font_family=FONT,
         font_file=font_file,
+        allow_empty_fields=bool(frame_spec.get("allow_empty_fields", False)),
+        frame_style=str(frame_spec.get("frame_style", frame_spec.get("style", "full"))),
     )
     fb, w_mm, h_mm = mf.build_frame(args)
     return fb.cells, w_mm, h_mm, (55.0 if form == "1" else 15.0)
@@ -542,13 +544,17 @@ def build_drawio(spec, out_path):
         x0, y0, x1, y1 = get_bbox(nodes, edges)
         bw, bh = x1 - x0, y1 - y0
         form = str(frame_spec.get("form", "1"))
-        portrait_band = (fmt != "A4" or form == "2a") and h_mm > w_mm
-        left_edge = 20.0 if fmt == "A4" else 32.0      # полоса 19-23: внутри рамки или в поле А4
-        right_edge = w_mm - 5.0 - (14.0 if portrait_band else 0.0)
+        frame_style = str(frame_spec.get("frame_style", frame_spec.get("style", "full")))
+        full_frame = frame_style == "full"
+        portrait_band = fmt != "A4" and h_mm > w_mm
+        band_h = 7.0 if form == "1" else 14.0
+        left_edge = (20.0 if fmt == "A4" else 32.0) if full_frame else 20.0
+        right_reserve = (14.0 if full_frame else band_h) if portrait_band else 0.0
+        right_edge = w_mm - 5.0 - right_reserve
         safe_x0 = (left_edge + 4.0) * K
-        safe_y0 = (5.0 + 14.0 + 4.0) * K
+        safe_y0 = (5.0 + (14.0 if full_frame else band_h) + 4.0) * K
         safe_x1 = (right_edge - 4.0) * K
-        bottom_reserve = (5.0 + title_h + (8.0 if form == "1" else 0.0))
+        bottom_reserve = (5.0 + title_h + (8.0 if form == "1" and full_frame else 0.0))
         safe_y1 = (h_mm - 5.0 - bottom_reserve - 4.0) * K
         if bw > safe_x1 - safe_x0 or bh > safe_y1 - safe_y0:
             raise SpecError(
@@ -558,11 +564,20 @@ def build_drawio(spec, out_path):
         dx = safe_x0 + (safe_x1 - safe_x0 - bw) / 2.0 - x0
         dy = safe_y0 + (safe_y1 - safe_y0 - bh) / 2.0 - y0
         shift_geometry(nodes, edges, dx, dy)
-        # дополнительные графы 26-29/34 (верхняя полоса 137×14 или 14×137 в портрете)
+        # дополнительные графы 26-29/34 (или только 26 в упрощённой форме)
         if portrait_band:
-            gx0, gy0, gx1, gy1 = (w_mm - 19.0) * K, 5.0 * K, (w_mm - 5.0) * K, 142.0 * K
+            if form == "1":
+                band_w = 14.0 if full_frame else 7.0
+                band_len = 137.0 if full_frame else 70.0
+            else:
+                band_w, band_len = 14.0, 70.0
+            gx0, gy0 = (w_mm - 5.0 - band_w) * K, 5.0 * K
+            gx1, gy1 = (w_mm - 5.0) * K, (5.0 + band_len) * K
         else:
-            gx0, gy0, gx1, gy1 = 20.0 * K, 5.0 * K, 157.0 * K, 19.0 * K
+            band_w = 137.0 if (full_frame and form == "1") else 70.0
+            band_visual_h = 14.0 if (form == "2a" or (full_frame and form == "1")) else 7.0
+            gx0, gy0 = 20.0 * K, 5.0 * K
+            gx1, gy1 = (20.0 + band_w) * K, (5.0 + band_visual_h) * K
         pad = 2.0 * K
         bx0, by0, bx1, by1 = get_bbox(nodes, edges)
         if bx0 < gx1 + pad and bx1 > gx0 - pad and by0 < gy1 + pad and by1 > gy0 - pad:
@@ -610,8 +625,11 @@ def build_drawio(spec, out_path):
         "pageScale": "1", "pageWidth": "%.2f" % page_w, "pageHeight": "%.2f" % page_h,
         "background": "#FFFFFF", "math": "0", "shadow": "0",
     }
-    if frame_cells and frame_gost:
-        model_attrs["gost"] = frame_gost
+    if frame_cells:
+        if frame_gost:
+            model_attrs["gost"] = frame_gost
+        model_attrs["frameStyle"] = str(
+            frame_spec.get("frame_style", frame_spec.get("style", "full")))
     model = ET.SubElement(diagram, "mxGraphModel", model_attrs)
     root = ET.SubElement(model, "root")
     ET.SubElement(root, "mxCell", {"id": "0"})
