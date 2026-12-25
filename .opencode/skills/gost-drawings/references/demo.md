@@ -7,9 +7,9 @@
 ```powershell
 python -B .opencode/skills/gost-drawings/scripts/make_demo_sheet.py `
   --spec my_demo_sheet.json --output "gost_result/Draw.io/Примеры интерфейсов.drawio" `
-  --font-family "GOST Type BU"
+  --font-family "OpenGOST type B"
 python -B .opencode/skills/gost-drawings/scripts/check_drawio.py `
-  "gost_result/Draw.io/Примеры интерфейсов.drawio" --kind demo --standalone --brief --font "GOST Type BU"
+  "gost_result/Draw.io/Примеры интерфейсов.drawio" --kind demo --standalone --brief --font "OpenGOST type B"
 ```
 (Остальные скрипты тоже принимают `--font-family`/`--font`: `make_frame.py` — ещё `--font-style {0,2}`, `make_reference.py` сам определяет семейство из файла, `export_drawio.py` сам проверяет использованные семейства в ОС и PDF.)
 
@@ -25,11 +25,11 @@ python -B .opencode/skills/gost-drawings/scripts/check_drawio.py `
 - **Подписи:** под каждым изображением по центру — «Рисунок N – Название» (короткое тире,
   без точки в конце; ГОСТ 7.32-2017 п. 6.5, если лист для отчёта). Нумерация сквозная;
   в тексте отчёта должна быть ссылка «на рисунке N» до появления рисунка.
-- **Аннотации:** под подписью слева (или рядом), тем же чертёжным шрифтом 2,5 мм (≈14,3 px для `GOST Type BU`; по умолчанию генератор считает по capHeight/em выбранного шрифта);
+- **Аннотации:** под подписью слева (или рядом), тем же чертёжным шрифтом 17 px (2,5 мм);
   если на скриншоте есть выноски/цифры — расшифровать их в аннотации (1 — …; 2 — …).
   Текст не наезжает на изображение, подпись и соседние колонки; генератор переносит строки
   по ширине колонки и проверяет, что всё влезло в свободную область листа.
-- **Шрифт/цвет:** GOST Type BU (или выбранный пользователем из `assets/font/README.md`; шрифты проприетарные),
+- **Шрифт/цвет:** OpenGOST type B (в комплекте только он; другое начертание — по согласованию скачать TTF),
   монохром; сами скриншоты — цветные растры по природе (это допустимо для demo-листа).
 - **Проверка:** `check_drawio.py --kind demo --standalone` проверяет формат, рамку/штамп,
   шрифты/кегли подписей, наличие подписи «Рисунок …» под каждым изображением; затем обязателен
@@ -41,7 +41,7 @@ python -B .opencode/skills/gost-drawings/scripts/check_drawio.py `
 ## JSON-шаблон
 
 См. `assets/examples/example_demo_sheet.json`: `frame` (как у блок-схемы), `columns`,
-`gap_x`, `gap_y`, `caption_font_px`/`note_font_px` (по умолчанию 2,5 мм по capHeight/em выбранного шрифта: ≈14,3 px для `GOST Type BU`), `items`:
+`gap_x`, `gap_y`, `caption_font_px`/`note_font_px` (по умолчанию 2,5 мм ≈17 px для OpenGOST type B), `items`:
 `image` (путь относительно JSON или абсолютный), `caption` (если не начинается с «Рисунок» —
 номер и «Рисунок N –» добавляются автоматически; если пусто — берётся имя файла),
 `note` (аннотация, можно с `\n`), опционально `w` (ширина в px, не больше колонки).

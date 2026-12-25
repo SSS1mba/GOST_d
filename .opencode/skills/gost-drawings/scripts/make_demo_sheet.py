@@ -226,9 +226,11 @@ def main():
     p.add_argument("--spec", required=True, help="JSON-описание листа")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+                   help="семейство шрифта (в комплекте только OpenGOST type B; другой TTF скачайте "
+                        "и положите в assets/font)")
     p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
-                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
+                   help="fontStyle: 0 — прямое (OpenGOST type B Regular); 2 — синтетический курсив, "
+                        "только по явному согласию")
     args = p.parse_args()
     if args.font_family:
         mbs.FONT = args.font_family

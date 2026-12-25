@@ -8,10 +8,11 @@ HKCU; Linux — ~/.local/share/fonts/gost + fc-cache; macOS — ~/Library/Fonts.
 
 Запуск:
   python -B install_fonts.py --check                 # что установлено (код 0/1)
-  python -B install_fonts.py                         # установить GOST Type BU
-  python -B install_fonts.py --font "ГОСТ тип А"     # конкретное семейство (оба начертания)
-  python -B install_fonts.py --all                   # весь поддерживаемый комплект
+  python -B install_fonts.py                         # установить OpenGOST type B
+  python -B install_fonts.py --font "OpenGOST type B" # конкретное семейство
+  python -B install_fonts.py --all                   # весь входящий комплект (сейчас один TTF)
   python -B install_fonts.py --all --dry-run         # только показать план
+Другие шрифты (тип А, наклонный 75°) в комплект не входят — скачайте TTF и положите в assets/font.
 """
 import argparse
 import os
@@ -22,15 +23,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FONT_DIR = HERE.parent / "assets" / "font"
-DEFAULT_FAMILY = "GOST Type BU"
+DEFAULT_FAMILY = "OpenGOST type B"
 
-# семейство draw.io -> файлы TTF (для ГОСТ тип А/В ставятся оба начертания — прямое и наклонное)
+# семейство draw.io -> файлы TTF (в комплекте только OpenGOST type B Regular; см. assets/font)
 FAMILIES = {
-    "GOST Type BU": ["GOST_BU.TTF"],
-    "ГОСТ тип А": ["ГОСТ тип А.ttf", "ГОСТ тип А наклонный.ttf"],
-    "ГОСТ тип В": ["ГОСТ тип В.ttf", "ГОСТ тип В наклонный.ttf"],
-    "GOST type A": ["GOST.TTF"],
-    "GOST type B": ["GOST_0.TTF"],
+    "OpenGOST type B": ["OpenGOSTtypeB-Regular.ttf"],
 }
 
 

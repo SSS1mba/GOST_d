@@ -112,7 +112,7 @@ class Tests(unittest.TestCase):
                 if cid == "node-save":
                     c.set("style", c.get("style").replace("fillColor=#F2F2F2", "fillColor=#FF0000"))
                 if cid == "node-input":
-                    c.set("style", c.get("style").replace("fontFamily=GOST Type BU", "fontFamily=Arial"))
+                    c.set("style", c.get("style").replace("fontFamily=OpenGOST type B", "fontFamily=Arial"))
         r = self.check(self.mutate(f))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("цветная", r.stdout)
@@ -184,7 +184,7 @@ class Tests(unittest.TestCase):
                     st = c.get("style")
                     st = st.replace("fillColor=#F2F2F2", "fillColor=red")
                     st = st.replace("strokeWidth=1.5", "strokeWidth=0.5")
-                    st = st.replace("fontSize=20", "fontSize=8") + "shadow=1;gradientColor=#FFFFFF;"
+                    st = st.replace("fontSize=23", "fontSize=8") + "shadow=1;gradientColor=#FFFFFF;"
                     c.set("style", st)
                 if cid == "node-input":
                     c.set("style", c.get("style").replace("shape=parallelogram;",
@@ -485,7 +485,7 @@ class Tests(unittest.TestCase):
         rootel.append(grp)
         child = ET.Element("mxCell", {
             "id": "grp-child", "parent": "grp-test", "vertex": "1",
-            "style": "text;html=0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;",
+            "style": "text;html=0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;",
             "value": "X"})
         # абсолютный центр ребёнка — внутри графы 26 (50,10 мм), локальные координаты отрицательные
         ET.SubElement(child, "mxGeometry",
@@ -500,11 +500,11 @@ class Tests(unittest.TestCase):
 
     def test_er_nested_containers_and_common_checks(self):
         style_tbl = ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;"
-                     "strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;"
-                     "fontSize=14.34;fontStyle=0;fontColor=#202020;")
+                     "strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;"
+                     "fontSize=17;fontStyle=0;fontColor=#202020;")
         edge_style = ("rounded=0;orthogonal=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#303030;"
                       "strokeWidth=1.5;startArrow=none;endArrow=none;exitX=1.0;exitY=0.5;"
-                      "entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;"
+                      "entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;"
                       "fontColor=#202020;labelBackgroundColor=#FFFFFF;")
         cells = [
             '<mxCell id="content-layer" value="Содержимое" parent="0"/>',
@@ -546,7 +546,7 @@ class Tests(unittest.TestCase):
             "value": "Изолированный",
             "style": ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;"
                       "verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;fillColor=#F2F2F2;"
-                      "fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;")})
+                      "fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;")})
         ET.SubElement(iso, "mxGeometry", {"x": "900", "y": "900", "width": "280",
                                           "height": "76", "as": "geometry"})
         rootel.append(iso)
@@ -569,7 +569,7 @@ class Tests(unittest.TestCase):
             '<mxCell id="edge-cross" parent="content-layer" edge="1" source="node-start" target="node-end" '
             'style="rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;'
             'endArrow=block;endSize=11;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;'
-            'fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;">'
+            'fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;">'
             '<mxGeometry relative="1" as="geometry"><Array as="points">'
             '<mxPoint x="%f" y="%f"/><mxPoint x="%f" y="%f"/></Array></mxGeometry></mxCell>'
             % (sx + sw / 2.0, istart_y, sx + sw / 2.0, sy + sh / 2.0))
@@ -621,7 +621,7 @@ class Tests(unittest.TestCase):
         tree = ET.parse(self.out)
         for c in tree.getroot().iter("mxCell"):
             if c.get("id") == "node-save":
-                c.set("style", (c.get("style") or "").replace("fontSize=20", "fontSize=10"))
+                c.set("style", (c.get("style") or "").replace("fontSize=23", "fontSize=12"))
         p = self.dir / "font12.drawio"
         tree.write(p, encoding="utf-8", xml_declaration=True)
         r = self.check(p, "--kind", "block", "--brief")
@@ -646,8 +646,8 @@ class Tests(unittest.TestCase):
         block = ET.Element("mxCell", {
             "id": "overlap-block", "parent": "layer-1", "vertex": "1", "value": "Блок",
             "style": ("shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;"
-                      "strokeColor=#5E5E5E;fillColor=#F2F2F2;fontFamily=GOST Type BU;"
-                      "fontSize=14.34;fontStyle=0;fontColor=#202020;")})
+                      "strokeColor=#5E5E5E;fillColor=#F2F2F2;fontFamily=OpenGOST type B;"
+                      "fontSize=17;fontStyle=0;fontColor=#202020;")})
         ET.SubElement(block, "mxGeometry", {"x": str(25 * K), "y": str(6 * K),
                                             "width": "60", "height": "25", "as": "geometry"})
         rootel.append(block)
@@ -757,7 +757,7 @@ class Tests(unittest.TestCase):
             if second_dim:
                 dim2 = """
         <mxCell id="dim-2" parent="content-layer" edge="1" value="20"
-          style="endArrow=classic;startArrow=classic;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#000000;">
+          style="endArrow=classic;startArrow=classic;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#000000;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="200" y="273" as="sourcePoint"/>
             <mxPoint x="500" y="273" as="targetPoint"/>
@@ -775,7 +775,7 @@ class Tests(unittest.TestCase):
           <mxGeometry x="200" y="300" width="300" height="150" as="geometry"/>
         </mxCell>
         <mxCell id="dim-1" parent="content-layer" edge="1" value="100"
-          style="endArrow=classic;startArrow=%s;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#000000;">
+          style="endArrow=classic;startArrow=%s;html=0;rounded=0;orthogonal=1;strokeColor=#000000;strokeWidth=1.378;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#000000;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="200" y="250" as="sourcePoint"/>
             <mxPoint x="500" y="250" as="targetPoint"/>
@@ -840,8 +840,8 @@ class Tests(unittest.TestCase):
         x0 = 420.0 - 5.0 - 185.0
         cell = ET.Element("mxCell", {"id": "total-sheets", "parent": "frame-layer", "vertex": "1",
                                      "value": "1",
-                                     "style": "text;html=0;align=center;verticalAlign=middle;fontFamily=GOST Type BU;"
-                                              "fontSize=14.34;fontStyle=0;fontColor=#000000;"})
+                                     "style": "text;html=0;align=center;verticalAlign=middle;fontFamily=OpenGOST type B;"
+                                              "fontSize=17;fontStyle=0;fontColor=#000000;"})
         ET.SubElement(cell, "mxGeometry", {"x": str((x0 + 168) * K), "y": str((232 + 35) * K),
                                            "width": str(17 * K), "height": str(5 * K), "as": "geometry"})
         rootel.append(cell)
@@ -983,10 +983,9 @@ class Tests(unittest.TestCase):
         ttfs = {p.name for p in (SKILL / "assets" / "font").glob("*.ttf")}
         import install_fonts
         covered = {fn for files in install_fonts.FAMILIES.values() for fn in files}
-        # GOST_AU.TTF намеренно не поддерживается скриптами (fsType=2, PDF Type3 без имени)
-        self.assertEqual(ttfs - {"GOST_AU.TTF"}, covered)
-        self.assertEqual(install_fonts.resolve_family("gost type bu"), "GOST Type BU")
-        self.assertEqual(install_fonts.resolve_family("ГОСТ тип А наклонный.ttf"), "ГОСТ тип А")
+        self.assertEqual(ttfs, covered)
+        self.assertEqual(install_fonts.resolve_family("opengost type b"), "OpenGOST type B")
+        self.assertEqual(install_fonts.resolve_family("OpenGOSTtypeB-Regular.ttf"), "OpenGOST type B")
         self.assertIsNone(install_fonts.resolve_family("нет такого"))
         r = run([install, "--dry-run", "--all"])
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
@@ -994,10 +993,10 @@ class Tests(unittest.TestCase):
             self.assertIn(fn, r.stdout)
         r2 = run([install, "--check"])
         self.assertIn(r2.returncode, (0, 1), r2.stderr + r2.stdout)
-        self.assertIn("GOST Type BU", r2.stdout)
-        r3 = run([install, "--check", "--font", "ГОСТ тип А"])
+        self.assertIn("OpenGOST type B", r2.stdout)
+        r3 = run([install, "--check", "--font", "OpenGOST type B"])
         self.assertIn(r3.returncode, (0, 1), r3.stderr + r3.stdout)
-        self.assertIn("ГОСТ тип А наклонный.ttf", r3.stdout)
+        self.assertIn("OpenGOSTtypeB-Regular.ttf", r3.stdout)
         r4 = run([install, "--font", "нет такого"])
         self.assertEqual(r4.returncode, 2)
         self.assertIn("неизвестный шрифт", r4.stderr)

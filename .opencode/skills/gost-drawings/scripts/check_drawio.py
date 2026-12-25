@@ -18,22 +18,15 @@ from drawio_common import load_pages, page_size, parse_style
 K = 100.0 / 25.4
 FORMATS_MM = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420),
               "A2": (420, 594), "A1": (594, 841), "A0": (841, 1189)}
-DEFAULT_FONT = "GOST Type BU"
-DEFAULT_CAP_RATIO = 1002.0 / 1460.0
+DEFAULT_FONT = "OpenGOST type B"
+DEFAULT_CAP_RATIO = 0.588
 LIGHT_GRAYS = (255, 242, 237, 252, 230, 245, 250, 255)
 # ГОСТ 2.304-81: ряд размеров шрифта h, мм → px по capHeight/em выбранного TTF
 FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
 FONT_FILES = {
-    "GOST Type BU": "GOST_BU.TTF",
-    "ГОСТ тип А": "ГОСТ тип А.ttf",
-    "ГОСТ тип В": "ГОСТ тип В.ttf",
-    "GOST type A": "GOST.TTF",
-    "GOST type B": "GOST_0.TTF",
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
 }
-FONT_ITALIC_FILES = {
-    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
-    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
-}
+FONT_ITALIC_FILES = {}
 _FONT_METRIC_CACHE = {}
 
 
@@ -620,19 +613,14 @@ class Validator:
                 elif fstyle == "2" and self.allow_synthetic_italic:
                     self.warn("элемент %s: fontStyle=2 — синтетический курсив для прямого %r, "
                               "разрешён по явному согласию пользователя (--allow-synthetic-italic); "
-                              "лучше установить реальный наклонный TTF" % (c.get("id"), self.font),
+                              "лучше скачать и установить реальный наклонный TTF" % (c.get("id"), self.font),
                               cat="style", code="font-style")
-                elif has_italic:
-                    self.err("элемент %s: fontStyle=%s — для %r допустимы 0 (прямое) и 2 "
-                             "(наклонный файл %s); жирный/синтетика запрещены"
-                             % (c.get("id"), fstyle, self.font,
-                                FONT_ITALIC_FILES.get(self.font, "?")),
-                             cat="style", code="font-style")
                 else:
-                    self.err("элемент %s: fontStyle=%s — %r прямой (наклонного TTF в комплекте нет); "
-                             "допустим fontStyle=0; синтетический курсив fontStyle=2 — только по "
-                             "согласию (--allow-synthetic-italic), жирный запрещён"
-                             % (c.get("id"), fstyle, self.font), cat="style", code="font-style")
+                    self.err("элемент %s: fontStyle=%s — %r Regular прямой; допустим fontStyle=0; "
+                             "синтетический курсив fontStyle=2 — только по явному согласию "
+                             "пользователя (--allow-synthetic-italic), жирный запрещён; реальный "
+                             "наклонный TTF нужно скачать отдельно" % (c.get("id"), fstyle, self.font),
+                             cat="style", code="font-style")
             cap_ratio = font_cap_ratio(self.font, fstyle)
             try:
                 fs = float(st.get("fontSize", 12))
@@ -1772,9 +1760,8 @@ def main():
     p.add_argument("--font", default=DEFAULT_FONT, help="допустимое семейство шрифта")
     p.add_argument("--allow-multiple-ends", action="store_true", help="разрешить несколько «Конец»")
     p.add_argument("--allow-synthetic-italic", action="store_true",
-                   help="разрешить синтетический fontStyle=2 для шрифтов без наклонного TTF "
-                        "(GOST Type BU, GOST type A/B; предупреждение вместо ошибки) — только по "
-                        "явному согласию пользователя")
+                   help="разрешить синтетический fontStyle=2 для прямого OpenGOST type B "
+                        "(предупреждение вместо ошибки) — только по явному согласию пользователя")
     p.add_argument("--json", action="store_true", help="вывод в JSON (компактно для агента)")
     p.add_argument("--brief", action="store_true", help="краткий вывод: только ошибки/предупреждения и итог")
     p.add_argument("--gost-edition", choices=["auto", "2006", "2023"], default="auto",

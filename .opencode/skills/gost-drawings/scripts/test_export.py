@@ -79,13 +79,14 @@ class ExportTests(unittest.TestCase):
                          ("210.00mm", "297.00mm"))
 
     def test_font_helpers(self):
-        self.assertEqual(export_drawio.expected_font_files(self.out), ["GOST_BU.TTF"])
+        self.assertEqual(export_drawio.expected_font_files(self.out),
+                         ["OpenGOSTtypeB-Regular.ttf"])
         self.assertIn("госттипа", export_drawio._font_tokens(["ГОСТ тип А"]))
         mojibake = "ГОСТ тип А".encode("utf-8").decode("latin-1")
         self.assertIn("госттипа", export_drawio._pdf_font_text(
             [(6, "n/a", "TrueType", "AAAAAA+" + mojibake, "F6")]))
-        self.assertIn("gosttypebu", export_drawio._pdf_font_text(
-            [(6, "n/a", "TrueType", "AAAAAA+GOSTTypeBU", "F6")]))
+        self.assertIn("opengosttypeb", export_drawio._pdf_font_text(
+            [(6, "n/a", "TrueType", "AAAAAA+OpenGOSTtypeB", "F6")]))
 
     @unittest.skipUnless(export_drawio.find_drawio(""), "draw.io CLI не установлен")
     def test_preview_only_does_not_create_full_export(self):

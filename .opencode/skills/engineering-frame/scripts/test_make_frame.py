@@ -105,13 +105,13 @@ class FrameTests(unittest.TestCase):
             val = rotated[0].get("value")
             self.assertIn("К.Р. 24КИ09026", val)
             self.assertIn("91 01", val)
-            self.assertIn("fontFamily=GOST Type BU", rotated[0].get("style") or "")
+            self.assertIn("fontFamily=OpenGOST type B", rotated[0].get("style") or "")
             g = rotated[0].find("mxGeometry")
             self.assertAlmostEqual(float(g.get("width")) / K, 66.0, delta=0.2)
             # кегль из ряда ГОСТ 2.304-81
             import re
             fs = float(re.search(r"fontSize=([0-9.]+)", rotated[0].get("style")).group(1))
-            cap_ratio = 1002.0 / 1460.0  # GOST_BU.TTF: capHeight/em
+            cap_ratio = 0.588  # OpenGOSTtypeB-Regular.ttf: capHeight/em
             self.assertTrue(any(abs(fs - h / (cap_ratio * 0.254)) <= 0.8
                                 for h in (1.8, 2.5, 3.5, 5.0, 7.0)))
 

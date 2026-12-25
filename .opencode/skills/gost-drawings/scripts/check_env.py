@@ -20,14 +20,7 @@ FONT_DIR = HERE.parent / "assets" / "font"
 
 # файл в assets/font -> (семейство, тип, начертание, обязателен ли в ОС)
 FONT_SPECS = {
-    "GOST_BU.TTF": ("GOST Type BU", "Б", "прямое", True),
-    "ГОСТ тип А.ttf": ("ГОСТ тип А", "А", "прямое", False),
-    "ГОСТ тип А наклонный.ttf": ("ГОСТ тип А", "А", "наклонное", False),
-    "ГОСТ тип В.ttf": ("ГОСТ тип В", "Б", "прямое (фиксированная ширина знака)", False),
-    "ГОСТ тип В наклонный.ttf": ("ГОСТ тип В", "Б", "наклонное (фиксированная ширина знака)", False),
-    "GOST.TTF": ("GOST type A", "А", "прямое", False),
-    "GOST_0.TTF": ("GOST type B", "Б", "прямое", False),
-    "GOST_AU.TTF": ("GOST Type AU", "А", "прямое (не рекомендуется: fsType=2)", False),
+    "OpenGOSTtypeB-Regular.ttf": ("OpenGOST type B", "Б", "прямое", True),
 }
 
 
@@ -160,26 +153,12 @@ def main():
                         print("     ВНИМАНИЕ: ожидалось семейство %r, в TTF %r" % (family, fam))
 
     # ---- установленные в системе шрифты ----
-    default_file = "GOST_BU.TTF"
+    default_file = "OpenGOSTtypeB-Regular.ttf"
     default_installed = any(p.exists() for p in system_font_candidates(default_file))
-    ok &= check("Шрифт GOST Type BU (по умолчанию) установлен в ОС", default_installed,
+    ok &= check("Шрифт OpenGOST type B установлен в ОС", default_installed,
                 default_file, required=True,
                 fail_detail="запустите: python -B scripts/install_fonts.py (или установите "
-                            "assets/font/GOST_BU.TTF вручную)")
-    # наклонные шрифты в системе: проверяем именно геометрию установленного файла
-    for fn in ("ГОСТ тип А наклонный.ttf", "ГОСТ тип В наклонный.ttf"):
-        found = [p for p in system_font_candidates(fn) if p.exists()]
-        if not found:
-            print("[INFO] Наклонный шрифт %s в ОС не установлен — при выборе наклонного начертания "
-                  "установите его из assets/font" % fn)
-            continue
-        geom = font_slant_deg(found[0])
-        if geom is None:
-            print("[WARN] %s установлен, но проверить наклон контуров не удалось" % fn)
-        else:
-            ok &= check("Установленный наклонный %s" % fn, abs(geom) >= 4.0,
-                        "наклон по контурам %.1f°" % geom, required=True,
-                        fail_detail="файл в системе прямой (%.1f°) — переустановите из assets/font" % geom)
+                            "assets/font/OpenGOSTtypeB-Regular.ttf вручную)")
 
     for name in ("gost-check", "gost-drawings", "engineering-frame"):
         ok &= check("Скилл %s" % name, (SKILLS / name / "SKILL.md").exists(),

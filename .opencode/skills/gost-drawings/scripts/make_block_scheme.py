@@ -3,7 +3,7 @@
 
 Вход — JSON-описание (nodes, edges, опционально frame/format/orientation).
 Выход — .drawio со слоями «Рамка» (если задана рамка через engineering-frame)
-и «Содержимое». Стиль: монохром, GOST Type BU (или выбранный шрифт), стандартные символы,
+и «Содержимое». Стиль: монохром, OpenGOST type B, стандартные символы,
 ортогональные линии 0,38 мм, один «Конец» (если не разрешено иное).
 
 Пример:
@@ -25,21 +25,14 @@ except Exception:  # pragma: no cover
 sys.dont_write_bytecode = True
 
 K = 100.0 / 25.4          # drawio px (1/100 дюйма) в 1 мм
-FONT = "GOST Type BU"
+FONT = "OpenGOST type B"
 FONT_STYLE = 0
-FONT_FILE = "GOST_BU.TTF"
+FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
 FONT_FILES = {
-    "GOST Type BU": "GOST_BU.TTF",
-    "ГОСТ тип А": "ГОСТ тип А.ttf",
-    "ГОСТ тип В": "ГОСТ тип В.ttf",
-    "GOST type A": "GOST.TTF",
-    "GOST type B": "GOST_0.TTF",
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
 }
-FONT_ITALIC = {
-    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
-    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
-}
-DEFAULT_CAP_RATIO = 1002.0 / 1460.0
+FONT_ITALIC = {}
+DEFAULT_CAP_RATIO = 0.588
 STROKE = 1.5              # px ≈ 0.38 мм (ГОСТ 2.701-2008: 0.2–1.0 мм, рек. 0.3–0.4)
 FILL = "#F2F2F2"
 WHITE = "#FFFFFF"
@@ -110,8 +103,8 @@ def row_px(h_mm):
     return h_mm / (ratio * 0.254)
 
 
-FS_MAIN = 20              # 3,5 мм: пересчитывается под выбранный шрифт в _refresh_font_globals()
-FS_SMALL = 14             # 2,5 мм
+FS_MAIN = 23              # 3,5 мм: пересчитывается под выбранный шрифт в _refresh_font_globals()
+FS_SMALL = 17             # 2,5 мм
 
 
 def _refresh_font_globals():
@@ -788,14 +781,17 @@ def main():
     p.add_argument("--spec", required=True, help="JSON-описание блок-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+                   help="семейство шрифта (в комплекте только OpenGOST type B; другой TTF скачайте "
+                        "и положите в assets/font)")
     p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
-                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
+                   help="fontStyle: 0 — прямое (OpenGOST type B Regular); 2 — синтетический курсив, "
+                        "только по явному согласию (валидатору нужен --allow-synthetic-italic)")
     args = p.parse_args()
     if args.font_family:
         if args.font_family not in FONT_FILES:
-            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по GOST Type BU; "
-                  "список семейств см. assets/font/README.md" % args.font_family)
+            print("ВНИМАНИЕ: семейство %r не входит в комплект (только OpenGOST type B) — "
+                  "метрики берутся по OpenGOST type B; другой TTF скачайте и положите в assets/font"
+                  % args.font_family)
         FONT = args.font_family
         FONT_STYLE = args.font_style
     elif args.font_style:

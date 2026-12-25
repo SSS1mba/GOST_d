@@ -5,94 +5,94 @@
       <root>
         <mxCell id="0" />
         <mxCell id="content-layer" value="Содержимое" parent="0" />
-        <mxCell id="node-start" parent="content-layer" vertex="1" value="Начало" style="shape=rectangle;rounded=1;arcSize=50;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-start" parent="content-layer" vertex="1" value="Начало" style="shape=rectangle;rounded=1;arcSize=50;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="144.00" y="24.00" width="200.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-input" parent="content-layer" vertex="1" value="Вход: документ или схема, методичка / ГОСТ, шрифт" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=16;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-input" parent="content-layer" vertex="1" value="Вход: документ или схема, методичка / ГОСТ, шрифт" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;size=16;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="34.00" y="158.00" width="420.00" height="68.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-read" parent="content-layer" vertex="1" value="Найти скиллы чтения или Python-библиотеки; прочитать файл" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-read" parent="content-layer" vertex="1" value="Найти скиллы чтения или Python-библиотеки; прочитать файл" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="34.00" y="292.00" width="420.00" height="80.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-has_std" parent="content-layer" vertex="1" value="Методичка или ГОСТ приложены?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-has_std" parent="content-layer" vertex="1" value="Методичка или ГОСТ приложены?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="84.00" y="416.00" width="320.00" height="112.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-read_std" parent="content-layer" vertex="1" value="Прочитать методичку/ГОСТ и найти упомянутые в ней ГОСТы" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-read_std" parent="content-layer" vertex="1" value="Прочитать методичку/ГОСТ и найти упомянутые в ней ГОСТы" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="34.00" y="572.00" width="420.00" height="80.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-pick_std" parent="content-layer" vertex="1" value="Подобрать ГОСТ по типу: библиотека → открытые источники; объявить выбор" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-pick_std" parent="content-layer" vertex="1" value="Подобрать ГОСТ по типу: библиотека → открытые источники; объявить выбор" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="574.00" y="568.00" width="380.00" height="88.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-context" parent="content-layer" vertex="1" value="В контексте: исходный файл и весь нужный ГОСТ" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-context" parent="content-layer" vertex="1" value="В контексте: исходный файл и весь нужный ГОСТ" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="44.00" y="716.00" width="400.00" height="72.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-check" parent="content-layer" vertex="1" value="Дотошная проверка пункт за пунктом" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-check" parent="content-layer" vertex="1" value="Дотошная проверка пункт за пунктом" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="54.00" y="856.00" width="380.00" height="72.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-report" parent="content-layer" vertex="1" value="Итог: таблица нарушений, сводка; предложить исправить всё или выбранные пункты" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-report" parent="content-layer" vertex="1" value="Итог: таблица нарушений, сводка; предложить исправить всё или выбранные пункты" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="24.00" y="988.00" width="440.00" height="88.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-consent" parent="content-layer" vertex="1" value="Пользователь согласен на правку?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-consent" parent="content-layer" vertex="1" value="Пользователь согласен на правку?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="84.00" y="1116.00" width="320.00" height="112.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-nofix2" parent="content-layer" vertex="1" value="2" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-nofix2" parent="content-layer" vertex="1" value="2" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="740.00" y="1148.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-fix" parent="content-layer" vertex="1" value="Исправить каждый пункт ревью → gost_result (спросить модель субагента)" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-fix" parent="content-layer" vertex="1" value="Исправить каждый пункт ревью → gost_result (спросить модель субагента)" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="24.00" y="1268.00" width="440.00" height="88.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-need_frame" parent="content-layer" vertex="1" value="Нужна рамка или перерисовка по ЕСКД?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-need_frame" parent="content-layer" vertex="1" value="Нужна рамка или перерисовка по ЕСКД?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="84.00" y="1396.00" width="320.00" height="112.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-frame" parent="content-layer" vertex="1" value="Вызвать gost-drawings / engineering-frame; вставить содержимое в слой «Содержимое»" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-frame" parent="content-layer" vertex="1" value="Вызвать gost-drawings / engineering-frame; вставить содержимое в слой «Содержимое»" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="564.00" y="1402.00" width="400.00" height="100.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-join3" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-join3" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="220.00" y="1568.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-subagent" parent="content-layer" vertex="1" value="Субагент применяет gost-check к gost_result и возвращает нарушения" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-subagent" parent="content-layer" vertex="1" value="Субагент применяет gost-check к gost_result и возвращает нарушения" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="24.00" y="1688.00" width="440.00" height="88.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-has_issues" parent="content-layer" vertex="1" value="Замечания есть?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-has_issues" parent="content-layer" vertex="1" value="Замечания есть?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="84.00" y="1816.00" width="320.00" height="112.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-success" parent="content-layer" vertex="1" value="Успех: сообщить путь к gost_result и отчёт" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-success" parent="content-layer" vertex="1" value="Успех: сообщить путь к gost_result и отчёт" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="34.00" y="1976.00" width="420.00" height="72.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-round_lt3" parent="content-layer" vertex="1" value="Раунд проверки &lt; 3?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-round_lt3" parent="content-layer" vertex="1" value="Раунд проверки &lt; 3?" style="shape=rhombus;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="604.00" y="1816.00" width="320.00" height="112.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-fix_again" parent="content-layer" vertex="1" value="Исправить замечания" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-fix_again" parent="content-layer" vertex="1" value="Исправить замечания" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="604.00" y="1976.00" width="320.00" height="72.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-fail" parent="content-layer" vertex="1" value="Выход с ошибкой: перечислить оставшиеся нарушения" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-fail" parent="content-layer" vertex="1" value="Выход с ошибкой: перечислить оставшиеся нарушения" style="shape=rectangle;rounded=0;fillColor=#F2F2F2;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="1084.00" y="1828.00" width="400.00" height="88.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-err1" parent="content-layer" vertex="1" value="1" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-err1" parent="content-layer" vertex="1" value="1" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="1260.00" y="1988.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-loop3" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-loop3" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="740.00" y="2128.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-join1" parent="content-layer" vertex="1" value="1" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-join1" parent="content-layer" vertex="1" value="1" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="220.00" y="2128.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-join2" parent="content-layer" vertex="1" value="2" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-join2" parent="content-layer" vertex="1" value="2" style="shape=ellipse;perimeter=ellipsePerimeter;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="220.00" y="2268.00" width="48.00" height="48.00" as="geometry" />
         </mxCell>
-        <mxCell id="node-end" parent="content-layer" vertex="1" value="Конец" style="shape=rectangle;rounded=1;arcSize=50;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=GOST Type BU;fontSize=20.08;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
+        <mxCell id="node-end" parent="content-layer" vertex="1" value="Конец" style="shape=rectangle;rounded=1;arcSize=50;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=OpenGOST type B;fontSize=23;fontStyle=0;fontColor=#202020;align=center;verticalAlign=middle;strokeWidth=1.5;strokeColor=#5E5E5E;">
           <mxGeometry x="144.00" y="2404.00" width="200.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="edge-1" parent="content-layer" edge="1" source="node-start" target="node-input" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-1" parent="content-layer" edge="1" source="node-start" target="node-input" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-2" parent="content-layer" edge="1" source="node-input" target="node-read" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-2" parent="content-layer" edge="1" source="node-input" target="node-read" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-3" parent="content-layer" edge="1" source="node-read" target="node-has_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-3" parent="content-layer" edge="1" source="node-read" target="node-has_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-4" parent="content-layer" edge="1" source="node-has_std" target="node-read_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="edge-4" parent="content-layer" edge="1" source="node-has_std" target="node-read_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="550.00" />
@@ -101,7 +101,7 @@
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-5" parent="content-layer" edge="1" source="node-has_std" target="node-pick_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="edge-5" parent="content-layer" edge="1" source="node-has_std" target="node-pick_std" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="489.00" y="472.00" />
@@ -110,10 +110,10 @@
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-6" parent="content-layer" edge="1" source="node-read_std" target="node-context" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-6" parent="content-layer" edge="1" source="node-read_std" target="node-context" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-7" parent="content-layer" edge="1" source="node-pick_std" target="node-context" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-7" parent="content-layer" edge="1" source="node-pick_std" target="node-context" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="764.00" y="686.00" />
@@ -121,16 +121,16 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-8" parent="content-layer" edge="1" source="node-context" target="node-check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-8" parent="content-layer" edge="1" source="node-context" target="node-check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-9" parent="content-layer" edge="1" source="node-check" target="node-report" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-9" parent="content-layer" edge="1" source="node-check" target="node-report" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-10" parent="content-layer" edge="1" source="node-report" target="node-consent" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-10" parent="content-layer" edge="1" source="node-report" target="node-consent" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-11" parent="content-layer" edge="1" source="node-consent" target="node-fix" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="edge-11" parent="content-layer" edge="1" source="node-consent" target="node-fix" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="1248.00" />
@@ -139,7 +139,7 @@
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-12" parent="content-layer" edge="1" source="node-consent" target="node-nofix2" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="edge-12" parent="content-layer" edge="1" source="node-consent" target="node-nofix2" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="572.00" y="1172.00" />
@@ -148,10 +148,10 @@
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-13" parent="content-layer" edge="1" source="node-fix" target="node-need_frame" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-13" parent="content-layer" edge="1" source="node-fix" target="node-need_frame" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-14" parent="content-layer" edge="1" source="node-need_frame" target="node-join3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="edge-14" parent="content-layer" edge="1" source="node-need_frame" target="node-join3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="1538.00" />
@@ -160,7 +160,7 @@
             <mxPoint x="22.8" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-15" parent="content-layer" edge="1" source="node-need_frame" target="node-frame" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="edge-15" parent="content-layer" edge="1" source="node-need_frame" target="node-frame" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="484.00" y="1452.00" />
@@ -169,7 +169,7 @@
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-16" parent="content-layer" edge="1" source="node-frame" target="node-join3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-16" parent="content-layer" edge="1" source="node-frame" target="node-join3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="764.00" y="1535.00" />
@@ -177,13 +177,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-17" parent="content-layer" edge="1" source="node-join3" target="node-subagent" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-17" parent="content-layer" edge="1" source="node-join3" target="node-subagent" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-18" parent="content-layer" edge="1" source="node-subagent" target="node-has_issues" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-18" parent="content-layer" edge="1" source="node-subagent" target="node-has_issues" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-19" parent="content-layer" edge="1" source="node-has_issues" target="node-success" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="edge-19" parent="content-layer" edge="1" source="node-has_issues" target="node-success" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="1952.00" />
@@ -192,7 +192,7 @@
             <mxPoint x="22.8" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-20" parent="content-layer" edge="1" source="node-has_issues" target="node-round_lt3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="edge-20" parent="content-layer" edge="1" source="node-has_issues" target="node-round_lt3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="504.00" y="1872.00" />
@@ -201,7 +201,7 @@
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-21" parent="content-layer" edge="1" source="node-round_lt3" target="node-fix_again" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="edge-21" parent="content-layer" edge="1" source="node-round_lt3" target="node-fix_again" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="764.00" y="1952.00" />
@@ -210,7 +210,7 @@
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-22" parent="content-layer" edge="1" source="node-round_lt3" target="node-fail" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="edge-22" parent="content-layer" edge="1" source="node-round_lt3" target="node-fail" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1004.00" y="1872.00" />
@@ -219,7 +219,7 @@
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-23" parent="content-layer" edge="1" source="node-fix_again" target="node-loop3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-23" parent="content-layer" edge="1" source="node-fix_again" target="node-loop3" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="764.00" y="2088.00" />
@@ -227,7 +227,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-24" parent="content-layer" edge="1" source="node-fail" target="node-err1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-24" parent="content-layer" edge="1" source="node-fail" target="node-err1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1284.00" y="1952.00" />
@@ -235,7 +235,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-25" parent="content-layer" edge="1" source="node-success" target="node-join1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-25" parent="content-layer" edge="1" source="node-success" target="node-join1" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="2088.00" />
@@ -243,7 +243,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-26" parent="content-layer" edge="1" source="node-join1" target="node-join2" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-26" parent="content-layer" edge="1" source="node-join1" target="node-join2" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="2222.00" />
@@ -251,7 +251,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge-27" parent="content-layer" edge="1" source="node-join2" target="node-end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="edge-27" parent="content-layer" edge="1" source="node-join2" target="node-end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=11;endSize=11;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="244.00" y="2360.00" />

@@ -23,18 +23,11 @@ sys.dont_write_bytecode = True
 
 from drawio_common import load_pages, page_size, parse_style, safe_filename_part
 
-DEFAULT_FONT = "GOST Type BU"
+DEFAULT_FONT = "OpenGOST type B"
 FONT_FILES = {
-    "GOST Type BU": "GOST_BU.TTF",
-    "ГОСТ тип А": "ГОСТ тип А.ttf",
-    "ГОСТ тип В": "ГОСТ тип В.ttf",
-    "GOST type A": "GOST.TTF",
-    "GOST type B": "GOST_0.TTF",
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
 }
-FONT_ITALIC_FILES = {
-    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
-    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
-}
+FONT_ITALIC_FILES = {}
 
 
 def find_drawio(arg):
@@ -74,7 +67,7 @@ def _system_font_paths(filename):
     ]
 
 
-def font_installed(filename="GOST_BU.TTF"):
+def font_installed(filename="OpenGOSTtypeB-Regular.ttf"):
     return any(p.exists() for p in _system_font_paths(filename))
 
 
@@ -289,7 +282,7 @@ def export_one(src, exe, outdir, args):
 
 
 def copy_font(outdir, filenames=None):
-    """Скопировать в outdir/font только фактически использованные TTF и README (не весь комплект)."""
+    """Скопировать в outdir/font использованные TTF + FONTLOG/LICENSE (не весь комплект)."""
     candidates = [
         Path(__file__).resolve().parent.parent / "assets" / "font",
         Path(__file__).resolve().parent.parent.parent / "engineering-frame" / "assets" / "font",
@@ -297,12 +290,12 @@ def copy_font(outdir, filenames=None):
     ]
     need = [fn for fn in (filenames or [FONT_FILES[DEFAULT_FONT]]) if fn]
     for d in candidates:
-        if any((d / fn).exists() for fn in need) or (d / "README.md").exists():
+        if any((d / fn).exists() for fn in need):
             fout = outdir / "font"
             if fout.exists() and any(fout.iterdir()):
                 return
             fout.mkdir(parents=True, exist_ok=True)
-            for fn in need + ["README.md"]:
+            for fn in need + ["FONTLOG.txt", "LICENSE.txt"]:
                 src = d / fn
                 if src.exists():
                     shutil.copyfile(src, fout / fn)

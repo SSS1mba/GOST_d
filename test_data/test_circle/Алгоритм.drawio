@@ -5,118 +5,118 @@
       <root>
         <mxCell id="0" />
         <mxCell id="content-layer" value="Содержимое" parent="0" />
-        <mxCell id="start" parent="content-layer" vertex="1" value="Начало&#10;переход по ссылке-приглашению" style="shape=rectangle;rounded=1;arcSize=50;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
+        <mxCell id="start" parent="content-layer" vertex="1" value="Начало&#10;переход по ссылке-приглашению" style="shape=rectangle;rounded=1;arcSize=50;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
           <mxGeometry x="14.00" y="14.00" width="280.00" height="54.00" as="geometry" />
         </mxCell>
-        <mxCell id="check_invite" parent="content-layer" vertex="1" value="Проверить приглашение&#10;GET /invites/{token}" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="check_invite" parent="content-layer" vertex="1" value="Проверить приглашение&#10;GET /invites/{token}" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="42.00" y="120.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="jwt_valid" parent="content-layer" vertex="1" value="JWT валиден&#10;и не истёк?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="jwt_valid" parent="content-layer" vertex="1" value="JWT валиден&#10;и не истёк?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="29.00" y="228.00" width="250.00" height="116.00" as="geometry" />
         </mxCell>
-        <mxCell id="conn3a" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
+        <mxCell id="conn3a" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
           <mxGeometry x="134.00" y="396.00" width="40.00" height="40.00" as="geometry" />
         </mxCell>
-        <mxCell id="auth_check" parent="content-layer" vertex="1" value="Пользователь&#10;авторизован?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="auth_check" parent="content-layer" vertex="1" value="Пользователь&#10;авторизован?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="29.00" y="488.00" width="250.00" height="116.00" as="geometry" />
         </mxCell>
-        <mxCell id="accept" parent="content-layer" vertex="1" value="Принять приглашение&#10;POST /invites/{token}/accept" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="accept" parent="content-layer" vertex="1" value="Принять приглашение&#10;POST /invites/{token}/accept" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="42.00" y="656.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="resp_check" parent="content-layer" vertex="1" value="Текущий&#10;пользователь&#10;= responder_id?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="resp_check" parent="content-layer" vertex="1" value="Текущий&#10;пользователь&#10;= responder_id?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="29.00" y="764.00" width="250.00" height="116.00" as="geometry" />
         </mxCell>
-        <mxCell id="promo_exists" parent="content-layer" vertex="1" value="Промокод&#10;уже создан?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="promo_exists" parent="content-layer" vertex="1" value="Промокод&#10;уже создан?" style="shape=rhombus;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="29.00" y="932.00" width="250.00" height="116.00" as="geometry" />
         </mxCell>
-        <mxCell id="create_promo" parent="content-layer" vertex="1" value="Создать промокод в БД,&#10;разделить на 2 половины,&#10;отправить 2 сообщения в чат&#10;(от А и Б)" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="create_promo" parent="content-layer" vertex="1" value="Создать промокод в БД,&#10;разделить на 2 половины,&#10;отправить 2 сообщения в чат&#10;(от А и Б)" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="42.00" y="1100.00" width="224.00" height="100.00" as="geometry" />
         </mxCell>
-        <mxCell id="success" parent="content-layer" vertex="1" value="Показать «Успешно принято»&#10;и перейти в чат" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="success" parent="content-layer" vertex="1" value="Показать «Успешно принято»&#10;и перейти в чат" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="42.00" y="1252.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="end" parent="content-layer" vertex="1" value="Конец" style="shape=rectangle;rounded=1;arcSize=50;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
+        <mxCell id="end" parent="content-layer" vertex="1" value="Конец" style="shape=rectangle;rounded=1;arcSize=50;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
           <mxGeometry x="14.00" y="1408.00" width="280.00" height="54.00" as="geometry" />
         </mxCell>
-        <mxCell id="invalid_msg" parent="content-layer" vertex="1" value="Показать сообщение&#10;«Ссылка недействительна&#10;или истекла»" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="invalid_msg" parent="content-layer" vertex="1" value="Показать сообщение&#10;«Ссылка недействительна&#10;или истекла»" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="412.00" y="246.00" width="224.00" height="80.00" as="geometry" />
         </mxCell>
-        <mxCell id="to_login" parent="content-layer" vertex="1" value="Перейти на экран входа ЕСИА&#10;и вернуться по ссылке" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="to_login" parent="content-layer" vertex="1" value="Перейти на экран входа ЕСИА&#10;и вернуться по ссылке" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="412.00" y="518.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="conn3b" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
+        <mxCell id="conn3b" parent="content-layer" vertex="1" value="3" style="shape=ellipse;perimeter=ellipsePerimeter;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#FFFFFF;">
           <mxGeometry x="504.00" y="626.00" width="40.00" height="40.00" as="geometry" />
         </mxCell>
-        <mxCell id="forbidden" parent="content-layer" vertex="1" value="Вернуть 403 Forbidden&#10;(WRONG_RESPONDER)" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="forbidden" parent="content-layer" vertex="1" value="Вернуть 403 Forbidden&#10;(WRONG_RESPONDER)" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="412.00" y="794.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="already_msg" parent="content-layer" vertex="1" value="Показать сообщение&#10;«Приглашение уже принято»" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
+        <mxCell id="already_msg" parent="content-layer" vertex="1" value="Показать сообщение&#10;«Приглашение уже принято»" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;strokeColor=#303030;strokeWidth=1.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;fillColor=#F2F2F2;">
           <mxGeometry x="412.00" y="962.00" width="224.00" height="56.00" as="geometry" />
         </mxCell>
-        <mxCell id="e1" parent="content-layer" edge="1" source="start" target="check_invite" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e1" parent="content-layer" edge="1" source="start" target="check_invite" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" parent="content-layer" edge="1" source="check_invite" target="jwt_valid" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e2" parent="content-layer" edge="1" source="check_invite" target="jwt_valid" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" parent="content-layer" edge="1" source="jwt_valid" target="conn3a" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="e3" parent="content-layer" edge="1" source="jwt_valid" target="conn3a" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" parent="content-layer" edge="1" source="conn3a" target="auth_check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e4" parent="content-layer" edge="1" source="conn3a" target="auth_check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" parent="content-layer" edge="1" source="auth_check" target="accept" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="e5" parent="content-layer" edge="1" source="auth_check" target="accept" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" parent="content-layer" edge="1" source="accept" target="resp_check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e6" parent="content-layer" edge="1" source="accept" target="resp_check" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" parent="content-layer" edge="1" source="resp_check" target="promo_exists" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="e7" parent="content-layer" edge="1" source="resp_check" target="promo_exists" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="18.5" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" parent="content-layer" edge="1" source="promo_exists" target="create_promo" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="e8" parent="content-layer" edge="1" source="promo_exists" target="create_promo" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="22.8" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" parent="content-layer" edge="1" source="create_promo" target="success" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e9" parent="content-layer" edge="1" source="create_promo" target="success" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" parent="content-layer" edge="1" source="success" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e10" parent="content-layer" edge="1" source="success" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" parent="content-layer" edge="1" source="jwt_valid" target="invalid_msg" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="e11" parent="content-layer" edge="1" source="jwt_valid" target="invalid_msg" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12" parent="content-layer" edge="1" source="auth_check" target="to_login" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="e12" parent="content-layer" edge="1" source="auth_check" target="to_login" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" parent="content-layer" edge="1" source="to_login" target="conn3b" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="После входа">
+        <mxCell id="e13" parent="content-layer" edge="1" source="to_login" target="conn3b" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="После входа">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="56.8" y="0.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" parent="content-layer" edge="1" source="resp_check" target="forbidden" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
+        <mxCell id="e14" parent="content-layer" edge="1" source="resp_check" target="forbidden" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e15" parent="content-layer" edge="1" source="promo_exists" target="already_msg" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
+        <mxCell id="e15" parent="content-layer" edge="1" source="promo_exists" target="already_msg" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;" value="Да">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="0.0" y="-16.5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e16" parent="content-layer" edge="1" source="already_msg" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5714285714285714;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e16" parent="content-layer" edge="1" source="already_msg" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5714285714285714;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="524.00" y="1332.00" />
@@ -124,7 +124,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" parent="content-layer" edge="1" source="forbidden" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.7142857142857143;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e17" parent="content-layer" edge="1" source="forbidden" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.7142857142857143;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="674.00" y="822.00" />
@@ -133,7 +133,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" parent="content-layer" edge="1" source="invalid_msg" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.8571428571428571;entryY=0.0;fontFamily=GOST Type BU;fontSize=14.34;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
+        <mxCell id="e18" parent="content-layer" edge="1" source="invalid_msg" target="end" style="noEdgeStyle=1;rounded=0;orthogonal=1;strokeColor=#303030;strokeWidth=1.5;startArrow=none;endArrow=block;startSize=10;endSize=10;startFill=0;endFill=1;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.8571428571428571;entryY=0.0;fontFamily=OpenGOST type B;fontSize=17;fontStyle=0;fontColor=#202020;labelBackgroundColor=#FFFFFF;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="699.00" y="286.00" />

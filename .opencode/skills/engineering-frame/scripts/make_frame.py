@@ -10,7 +10,7 @@ Supported:
   * GOST 2.104-2006 and GOST R 2.104-2023, form 1 and form 2a:
     basic title block, graphs 19-23, 24-25 (form 1), 26-29/34 (form 1), 26 (form 2a),
     30, 31/32, 35 "Вер." (2023)
-  * font: GOST Type BU (тип Б, ГОСТ 2.304-81) from assets/font, or any installed family
+  * font: OpenGOST type B Regular (ГОСТ 2.304-81) from assets/font; другие шрифты — скачать отдельно
 
 Usage example:
   python make_frame.py --format A3 --orientation landscape --form 1 \
@@ -174,9 +174,9 @@ FORMATS = {               # mm, portrait (w, h)
 }
 
 # ГОСТ 2.304-81: ряд размеров шрифта h (мм) и соответствующий CSS/draw.io font-size (px/pt).
-# capHeight/em берётся из выбранного TTF; fallback — GOST Type BU (1002/1460); 1 px = 0.254 мм.
+# capHeight/em берётся из выбранного TTF; fallback — OpenGOST type B (0.588); 1 px = 0.254 мм.
 FONT_ROW_MM = (1.8, 2.5, 3.5, 5.0, 7.0, 10.0, 14.0, 20.0, 28.0, 40.0)
-DEFAULT_CAP_RATIO = 1002.0 / 1460.0
+DEFAULT_CAP_RATIO = 0.588
 PT2PX = 1.0 / 0.72
 
 
@@ -737,9 +737,9 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
             sheet=(str(idx + 1) if total > 1 else ""),
             total_sheets=(str(total) if total > 1 else ""),
             org=org,
-            font_family=cfg.get("font_family", "GOST Type BU"),
+            font_family=cfg.get("font_family", "OpenGOST type B"),
             font_file=cfg.get("font_file") or resolve_font_file(
-                cfg.get("font_family", "GOST Type BU"), int(cfg.get("font_style", 0)),
+                cfg.get("font_family", "OpenGOST type B"), int(cfg.get("font_style", 0)),
                 default_font_file.parent, default_font_file),
             allow_empty_fields=bool(cfg.get("allow_empty_fields", False)),
             frame_style=cfg.get("frame_style", cfg.get("style", "full")),
@@ -757,16 +757,8 @@ def run_manifest(manifest_path, outdir_override, default_font_file):
 
 
 FONT_MAP = {
-    ("GOST Type BU", 0): "GOST_BU.TTF",
-    ("GOST Type BU", 2): "GOST_BU.TTF",
-    ("ГОСТ тип А", 0): "ГОСТ тип А.ttf",
-    ("ГОСТ тип А", 2): "ГОСТ тип А наклонный.ttf",
-    ("ГОСТ тип В", 0): "ГОСТ тип В.ttf",
-    ("ГОСТ тип В", 2): "ГОСТ тип В наклонный.ttf",
-    ("GOST type A", 0): "GOST.TTF",
-    ("GOST type B", 0): "GOST_0.TTF",
-    ("GOST type A", 2): "GOST.TTF",
-    ("GOST type B", 2): "GOST_0.TTF",
+    ("OpenGOST type B", 0): "OpenGOSTtypeB-Regular.ttf",
+    ("OpenGOST type B", 2): "OpenGOSTtypeB-Regular.ttf",
 }
 
 
@@ -779,7 +771,7 @@ def resolve_font_file(family, style, font_dir, default_file):
 
 def main():
     here = Path(__file__).resolve().parent
-    default_font_file = here.parent / "assets" / "font" / "GOST_BU.TTF"
+    default_font_file = here.parent / "assets" / "font" / "OpenGOSTtypeB-Regular.ttf"
     p = argparse.ArgumentParser(description="Generate GOST 2.104-2006 engineering frame as Draw.io file")
     p.add_argument("--format", choices=sorted(FORMATS), default="A4")
     p.add_argument("--orientation", choices=["portrait", "landscape"], default="portrait")
@@ -800,14 +792,14 @@ def main():
     p.add_argument("--sheet", default="", help="номер листа; для формы 1 по умолчанию зависит от редакции, для 2а обязателен (≥2)")
     p.add_argument("--total-sheets", default="", help="всего листов; для формы 1 по умолчанию зависит от редакции")
     p.add_argument("--org", action="append", default=[], help="строка организации; можно повторять")
-    p.add_argument("--font-family", default="GOST Type BU",
-                   help="семейство из assets/font/README.md (по умолчанию GOST Type BU; "
-                        "ГОСТ тип А, ГОСТ тип В, GOST type A/B)")
+    p.add_argument("--font-family", default="OpenGOST type B",
+                   help="семейство шрифта (в комплекте только OpenGOST type B; другой TTF скачайте "
+                        "и положите в assets/font)")
     p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
-                   help="fontStyle в draw.io: 0 — прямое; 2 — наклонное (реальный italic-файл "
-                        "для ГОСТ тип А/В; для остальных — синтетический, только по согласию)")
+                   help="fontStyle в draw.io: 0 — прямое (OpenGOST type B Regular); 2 — синтетический "
+                        "курсив, только по явному согласию (валидатору нужен --allow-synthetic-italic)")
     p.add_argument("--font-file", default=str(default_font_file),
-                   help="TTF для расчёта метрик текста; для нестандартного семейства укажите TTF из assets/font")
+                   help="TTF для расчёта метрик текста; для другого скачанного шрифта укажите TTF из assets/font")
     p.add_argument("--allow-empty-fields", action="store_true",
                    help="осознанно разрешить пустые обозначение/наименование/организацию/Разраб. (только по решению пользователя)")
     p.add_argument("--frame-style", choices=["full", "basic"], default="full",

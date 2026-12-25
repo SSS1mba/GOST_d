@@ -45,24 +45,17 @@ except Exception:  # pragma: no cover
 
 HERE = Path(__file__).resolve().parent
 SKILL_DIR = HERE.parent
-FONT = "GOST Type BU"
+FONT = "OpenGOST type B"
 FONT_STYLE = 0
-FONT_FILE = "GOST_BU.TTF"
+FONT_FILE = "OpenGOSTtypeB-Regular.ttf"
 FONT_FILES = {
-    "GOST Type BU": "GOST_BU.TTF",
-    "ГОСТ тип А": "ГОСТ тип А.ttf",
-    "ГОСТ тип В": "ГОСТ тип В.ttf",
-    "GOST type A": "GOST.TTF",
-    "GOST type B": "GOST_0.TTF",
+    "OpenGOST type B": "OpenGOSTtypeB-Regular.ttf",
 }
-FONT_ITALIC = {
-    "ГОСТ тип А": "ГОСТ тип А наклонный.ttf",
-    "ГОСТ тип В": "ГОСТ тип В наклонный.ttf",
-}
-DEFAULT_CAP_RATIO = 1002.0 / 1460.0
+FONT_ITALIC = {}
+DEFAULT_CAP_RATIO = 0.588
 
-FS_HEAD = 20
-FS_FIELD = 14
+FS_HEAD = 23
+FS_FIELD = 17
 STROKE = 1.5
 STROKE_COLOR = "#303030"
 TEXT_COLOR = "#202020"
@@ -592,14 +585,17 @@ def main():
     p.add_argument("--spec", required=True, help="JSON-описание ER-схемы")
     p.add_argument("--output", required=True, help="куда сохранить .drawio")
     p.add_argument("--font-family", default="",
-                   help="семейство шрифта из assets/font/README.md (по умолчанию GOST Type BU)")
+                   help="семейство шрифта (в комплекте только OpenGOST type B; другой TTF скачайте "
+                        "и положите в assets/font)")
     p.add_argument("--font-style", choices=[0, 2], type=int, default=0,
-                   help="fontStyle: 0 — прямое; 2 — наклонное (реальный italic для ГОСТ тип А/В)")
+                   help="fontStyle: 0 — прямое (OpenGOST type B Regular); 2 — синтетический курсив, "
+                        "только по явному согласию (валидатору нужен --allow-synthetic-italic)")
     args = p.parse_args()
     if args.font_family:
         if args.font_family not in FONT_FILES:
-            print("ВНИМАНИЕ: неизвестное семейство %r — метрики берутся по GOST Type BU; "
-                  "список семейств см. assets/font/README.md" % args.font_family)
+            print("ВНИМАНИЕ: семейство %r не входит в комплект (только OpenGOST type B) — "
+                  "метрики берутся по OpenGOST type B; другой TTF скачайте и положите в assets/font"
+                  % args.font_family)
         FONT = args.font_family
         FONT_STYLE = args.font_style
     elif args.font_style:
